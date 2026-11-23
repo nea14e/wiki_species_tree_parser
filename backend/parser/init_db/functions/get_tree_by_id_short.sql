@@ -22,6 +22,7 @@ DECLARE
     _cur_parent_title        text;
     _level_max_order         int;
     _level_min_order         int;
+    _load_more_count         bigint;
     _cur_rank                record;
     _cur_rank_type           text;
     _cur_rank_language1      text;
@@ -151,7 +152,8 @@ BEGIN
                         'level_parent_id', _id,
                         'level_parent_title', _cur_parent_title,
                         'is_level_has_selected_item', FALSE,
-                        'is_level_has_expanded_item', FALSE
+                        'is_level_has_expanded_item', FALSE,
+                        'load_more_count', NULL
                 );
 
                 RAISE NOTICE 'CHILD _level_object_json: %', _level_object_json;
@@ -236,6 +238,17 @@ BEGIN
                   FROM public.list
                   WHERE id = _prev_parent_id
                     AND is_deleted = FALSE) t;
+            
+            SELECT count(1) - 1
+            INTO _load_more_count
+            FROM public.list
+            WHERE (CASE _parent_mode
+                       WHEN 'regular' THEN regular_ranks_only_parent_id
+                       WHEN 'named_only' THEN named_ranks_only_parent_id
+                       WHEN 'all' THEN parent_id
+                END) IS NOT DISTINCT FROM _cur_parent_id -- Элементы, дочерние к текущему родителю (к NULL для корня дерева)
+              AND "type" = _prev_parent_type -- Текущий родитель может иметь дочерние на нескольких уровнях. Тогда учитываем только уровень с прошлым родителем
+              AND is_deleted = FALSE;
 
             IF _level_items_json IS NOT NULL THEN -- Если текущий уровень не имеет элементов, то будет NULL, что может испортить весь результат
                 
@@ -255,7 +268,8 @@ BEGIN
                         'level_parent_id', _cur_parent_id,
                         'level_parent_title', _cur_parent_title,
                         'is_level_has_selected_item', _has_level_selected_item,
-                        'is_level_has_expanded_item', TRUE
+                        'is_level_has_expanded_item', TRUE,
+                        'load_more_count', _load_more_count
                 );
 
                 RAISE NOTICE 'CURRENT PARENT _level_object_json: %', _level_object_json;

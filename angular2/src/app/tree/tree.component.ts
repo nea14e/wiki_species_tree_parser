@@ -136,7 +136,7 @@ export class TreeComponent implements OnInit, OnDestroy {
           }
         }),
         switchMap(id => !!id
-          ? this._networkService.getTreeById
+          ? this._networkService.getTreeByIdShort
           (
             id,
             this.parentMode(),
@@ -535,5 +535,27 @@ export class TreeComponent implements OnInit, OnDestroy {
 
   onExpandPanelOnceClick() {
     this.isShowStickyPanel.set(true);
+  }
+
+  onLoadMoreClick(level: Level) {
+    if (!level.items) {
+      return;
+    }
+    const item = level.items[0];
+    this._networkService.getTreeSiblings(
+      item.id,
+      this.parentMode(),
+      this.rootData.selectedLanguageKey1(),
+      this.rootData.selectedLanguageKey2()
+    ).subscribe({
+      next: data => {
+        level.items.push(...data);
+        level.load_more_count = null;
+        const newTree = JSON.parse(JSON.stringify(this.tree()));  // level уже содержится в tree()
+        this.tree.set(newTree);
+      }, error: _ => {
+        this._toastService.error(this.rootData.translationRoot()?.translations.network_error || NETWORK_ERROR_DEFAULT_MESSAGE);
+      }
+    });
   }
 }

@@ -8,4 +8,5 @@ export interface Level {
   level_parent_title: string;
   is_level_has_selected_item: boolean;
   is_level_has_expanded_item: boolean;
+  load_more_count: number | null;
 }

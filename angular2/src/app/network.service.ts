@@ -10,6 +10,7 @@ import {LanguageListItem} from './models/language-list-item';
 import {SelectedLanguageKey1} from './common/models/selected-language-key1';
 import {SelectedLanguageKey2} from './common/models/selected-language-key2';
 import {ParentModeEnum} from './models/parent-mode-enum';
+import {Item} from './models/item';
 
 export const NETWORK_ERROR_DEFAULT_MESSAGE = 'Ошибка сети. Проверьте интернет-соединение.\n' +
   'Network error. Check your Internet connection.';
@@ -52,13 +53,30 @@ export class NetworkService {
     );
   }
 
-  public getTreeById(id: number, parentMode: ParentModeEnum, language_key1: SelectedLanguageKey1,
-                     language_key2: SelectedLanguageKey2): Observable<Tree> {
+  public getTreeByIdShort(id: number, parentMode: ParentModeEnum, language_key1: SelectedLanguageKey1,
+                          language_key2: SelectedLanguageKey2): Observable<Tree> {
     if (language_key2 === null) {
       language_key2 = "null"
     }
     return this._http.get<Tree>(
       environment.BACKEND_API_URL + 'get_tree_by_id_short/' + id,  // Сокращённый вариант дерева
+      {
+        params: {
+          parent_mode: parentMode.toString(),
+          language_key1,
+          language_key2
+        }
+      }
+    );
+  }
+
+  public getTreeSiblings(id: number, parentMode: ParentModeEnum, language_key1: SelectedLanguageKey1,
+                         language_key2: SelectedLanguageKey2): Observable<Item[]> {
+    if (language_key2 === null) {
+      language_key2 = "null"
+    }
+    return this._http.get<Item[]>(
+      environment.BACKEND_API_URL + 'get_tree_siblings/' + id,
       {
         params: {
           parent_mode: parentMode.toString(),

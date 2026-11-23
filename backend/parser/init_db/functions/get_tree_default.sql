@@ -80,7 +80,8 @@ BEGIN
           'items', _level_items_json,
           'level_parent_id', NULL,
           'level_parent_title', NULL,
-          'is_level_has_selected_item', FALSE
+          'is_level_has_selected_item', FALSE,
+          'load_more_count', NULL
         );
       -- RAISE NOTICE '_level_json: object: ''%''.', _level_json;
 

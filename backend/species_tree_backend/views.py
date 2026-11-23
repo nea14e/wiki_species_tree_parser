@@ -61,15 +61,22 @@ def get_translations(request, _language_key: str):  # выдаёт перево�
     return JsonResponse(db_response, safe=False)
 
 
-def get_childes_by_id(request,
-                      _id: int):  # выдаёт дочернюю часть дерева для записи с нужным id (все его прямые потомки на разных уровнях)
-    accept_language = request.headers['Accept-Language']
-    language_key = get_language_key(accept_language)
+@get_language_decorator()
+def get_tree_siblings(request, _id: int, language_key1: str, language_key2: str):
+    """
+    Выдаёт соседние по отношению к выбранному элементы дерева
+    """
+    parent_mode = str(request.GET.get('parent_mode'))
     conn = connections["default"]
     cur = conn.cursor()
     cur.execute("""
-        SELECT public.get_childes_by_id(_id := %s, _language_key := %s);
-    """, (_id, language_key,))
+        SELECT public.get_tree_siblings(
+            _id := %s,
+            _parent_mode := %s,
+            _language_key1 := %s, 
+            _language_key2 := %s
+        );
+    """, (_id, parent_mode, language_key1, language_key2))
     db_response = cur.fetchone()[0]
     return JsonResponse(db_response, safe=False)
 

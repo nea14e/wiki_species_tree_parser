@@ -312,6 +312,27 @@
       </div>
     }
 
+    @if (!!level.load_more_count) {
+      <div (click)="onLoadMoreClick(level)" class="item p-0">
+        <div class="container-fluid p-0">
+
+          <div class="item-img-container">
+            <img src="/from-bootstrap/plus-circle.svg"
+                 [title]="rootData.translationRoot()?.translations?.load_more"
+                 alt=""
+                 class="item-img-content">
+          </div>
+          <div class="item-title d-flex flex-column align-items-center">
+            <b>{{ rootData.translationRoot()?.translations?.load_more }}</b>
+            <b>{{ level.load_more_count }}</b>
+          </div>
+
+          <div class="item-btn-container">
+          </div>
+        </div>
+      </div>
+    }
+
     <div class="level-hr col-12 mt-2" [class]="getLevelClass(level)"></div>
   </div>
 }
