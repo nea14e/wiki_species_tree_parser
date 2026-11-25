@@ -249,7 +249,12 @@ export class TreeComponent implements OnInit, OnDestroy {
     if (!langKey) {
       return;
     }
-    const url = 'https://' + langKey + '.wikipedia.org/wiki/' + item.title_for_language1;
+    let url;
+    if (langKey === 'ru') {
+      url = 'https://' + langKey + '.ruwiki.ru/wiki/' + item.title_for_language1;
+    } else {
+      url = 'https://' + langKey + '.wikipedia.org/wiki/' + item.title_for_language1;
+    }
     window.open(url, '_blank');
   }
 
