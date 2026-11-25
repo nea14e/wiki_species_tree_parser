@@ -20,7 +20,7 @@ import {Level} from '../models/level';
 import {FormsModule} from '@angular/forms';
 import {MatDialog} from '@angular/material/dialog';
 import {TipOfTheDayDialogComponent} from '../tip-of-the-day/tip-of-the-day.component';
-import {BehaviorSubject, combineLatest, distinctUntilChanged, filter, map, Subscription, switchMap, tap} from 'rxjs';
+import {combineLatest, distinctUntilChanged, filter, map, Subscription, switchMap, tap} from 'rxjs';
 import {NgClass} from '@angular/common';
 import {TreeHistoryItem} from '../models/tree-history-item';
 import {PlainListItemComponent} from '../common/plain-list-item/plain-list-item';
@@ -88,7 +88,6 @@ export class TreeComponent implements OnInit, OnDestroy {
   isShowForwardMenu = signal(false);
 
   parentMode = signal<ParentModeEnum>(ParentModeEnum.regular);
-  parentModeChanged$ = new BehaviorSubject<ParentModeEnum>(ParentModeEnum.regular);
   private _isIgnoreParentModeChanges = false;
   ParentModeEnum = ParentModeEnum;
 
@@ -114,13 +113,17 @@ export class TreeComponent implements OnInit, OnDestroy {
         distinctUntilChanged()
       );
 
-    const parentModeChanged$ = this.parentModeChanged$
+    const parentModeChanged$ = this._activatedRoute.queryParamMap
       .pipe(
+        map(paramMap => paramMap.has("parentMode") && paramMap.get("parentMode") != null
+          ? paramMap.get("parentMode") as ParentModeEnum
+          : ParentModeEnum.regular
+        ),
         tap(parentMode => {
           this.parentMode.set(parentMode);
         }),
+        filter(_ => !this._isIgnoreParentModeChanges),
         distinctUntilChanged(),
-        filter(_ => !this._isIgnoreParentModeChanges)
       );
 
     this._queryParamMapIdSubscription = combineLatest([
@@ -152,15 +155,20 @@ export class TreeComponent implements OnInit, OnDestroy {
         )
       )
       .subscribe({
-        next: (data) => {
+        next: async (data) => {
           this.tree.set(data);
           this._goToSelectedItem();
-          this._isIgnoreParentModeChanges = true;
-          if (this.parentModeChanged$.value !== data._parent_mode) {
-            this._toastService.warning(this.rootData.translationRoot()?.translations.parent_mode_changed_automatically);
+          if (data._parent_mode !== this.parentMode()) {
+            this._isIgnoreParentModeChanges = true;
+            await this._router.navigate(
+              ['tree'],
+              {
+                queryParams: {parentMode: data._parent_mode.toString()},
+                queryParamsHandling: "merge"
+              }
+            );
+            this._isIgnoreParentModeChanges = false;
           }
-          this.parentModeChanged$.next(data._parent_mode);
-          this._isIgnoreParentModeChanges = false;
         }, error: () => {
           alert(this.rootData.translationRoot()?.translations.network_error || NETWORK_ERROR_DEFAULT_MESSAGE);
         }
@@ -520,12 +528,18 @@ export class TreeComponent implements OnInit, OnDestroy {
     this._selectItemById(itemId);
   }
 
-  onParentModeChanged(value: ParentModeEnum) {
+  async onParentModeChanged(value: ParentModeEnum) {
     if (this._isAutoCollapseStickyPanel) {
       this.isShowStickyPanel.set(false);
     }
 
-    this.parentModeChanged$.next(value);
+    await this._router.navigate(
+      ['tree'],
+      {
+        queryParams: {parentMode: value.toString()},
+        queryParamsHandling: "merge"
+      }
+    );
   }
 
   onCollapsePanelClick() {
