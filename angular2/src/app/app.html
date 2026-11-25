@@ -45,11 +45,7 @@
             </option>
           }
         </select>
-      </div>
-      <b style="font-size: 1.2rem">{{ translationRoot()?.translations?.site_description }}</b>
-
-      <div class="row ml-0 mr-0 mb-2">
-        <div class="btn col-auto mr-2 mt-2"
+        <div class="btn ms-2"
              (click)="onAuthorsClick()"
              [ngClass]="currentPage === PagesEnum.Authors ? 'btn-selected' : '' ">
           <img src="/from-bootstrap/vector-pen.svg"
@@ -58,6 +54,7 @@
           {{ translationRoot()?.translations?.authors_word }}
         </div>
       </div>
+      <b style="font-size: 1.2rem">{{ translationRoot()?.translations?.site_description }}</b>
 
       @if (isAdminMode() === true) {
         <div>

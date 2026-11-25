@@ -1,0 +1,12 @@
+<div class="p-3">
+  <div class="d-flex justify-content-between align-items-center">
+    <h3>{{ rootData.translationRoot()?.translations?.authors_word }}</h3>
+    <img src="/from-bootstrap/x.svg"
+         [alt]="rootData.translationRoot()?.translations?.close"
+         (click)="onCloseClick()"
+         class="btn-img cursor-pointer"/>
+  </div>
+
+  <div [innerHtml]="rootData.translationRoot()?.translations?.authors_content">
+  </div>
+</div>

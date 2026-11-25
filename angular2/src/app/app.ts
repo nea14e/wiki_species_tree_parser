@@ -9,6 +9,8 @@ import {BaseNetworkAdminService} from './admin/network-admin.service';
 import {Location, NgClass} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {Subscription} from 'rxjs';
+import {MatDialog} from '@angular/material/dialog';
+import {AuthorsComponent} from './authors/authors.component';
 
 @Component({
   selector: 'app-root',
@@ -27,6 +29,7 @@ export class App implements OnInit, OnDestroy {
 
   translationRoot = signal<TranslationRoot | null>(null);
   private _languagesChangedSubscription: Subscription | null = null;
+  private _dialog = inject(MatDialog);
   isAdminMode = signal(false);  // активируется по URL "/admin" и его продолжениям
   adminLoginResult = signal<string | null>(null);
   JSON = JSON;
@@ -101,16 +104,10 @@ export class App implements OnInit, OnDestroy {
     }
   }
 
-  onSearchClick(): void {
-    if (!!this.rootData.lastSearchParams) {
-      this.router.navigate(['search'], {queryParams: this.rootData.lastSearchParams});
-    } else {
-      this.router.navigate(['search']);
-    }
-  }
-
   onAuthorsClick(): void {
-    this.router.navigate(['authors']);
+    this._dialog.open(AuthorsComponent, {
+      panelClass: 'customized-panel-dialog'
+    });
   }
 
   onToDbTasksClick(): void {
