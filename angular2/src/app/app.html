@@ -50,22 +50,6 @@
 
       <div class="row ml-0 mr-0 mb-2">
         <div class="btn col-auto mr-2 mt-2"
-             (click)="onToTreeClick()"
-             [ngClass]="currentPage === PagesEnum.Tree ? 'btn-selected' : '' ">
-          <img src="/from-bootstrap/diagram-3.svg"
-               [alt]="translationRoot()?.translations?.to_tree"
-               class="btn-img"/>
-          {{ translationRoot()?.translations?.to_tree }}
-        </div>
-        <div class="btn col-auto mr-2 mt-2"
-             (click)="onSearchClick()"
-             [ngClass]="currentPage === PagesEnum.Search ? 'btn-selected' : '' ">
-          <img src="/from-bootstrap/search.svg"
-               [alt]="translationRoot()?.translations?.search_word"
-               class="btn-img"/>
-          {{ translationRoot()?.translations?.search_word }}
-        </div>
-        <div class="btn col-auto mr-2 mt-2"
              (click)="onAuthorsClick()"
              [ngClass]="currentPage === PagesEnum.Authors ? 'btn-selected' : '' ">
           <img src="/from-bootstrap/vector-pen.svg"
@@ -101,6 +85,14 @@
 
           @if (!!rootData.adminPassword) {
             <div class="row ml-0 mr-0 mt-2 mb-2">
+              <div class="btn col-auto me-2"
+                   (click)="onToTreeClick()"
+                   [ngClass]="currentPage === PagesEnum.Tree ? 'btn-selected' : '' ">
+                <img src="/from-bootstrap/diagram-3.svg"
+                     [alt]="translationRoot()?.translations?.to_tree"
+                     class="btn-img"/>
+                {{ translationRoot()?.translations?.to_tree }}
+              </div>
               @if (rootData.canManageDbTasks()) {
                 <div class="btn col-auto me-2"
                      (click)="onToDbTasksClick()"
