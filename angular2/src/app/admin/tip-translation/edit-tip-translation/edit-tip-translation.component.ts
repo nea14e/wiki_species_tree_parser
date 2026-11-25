@@ -1,4 +1,4 @@
-import {Component, inject, OnInit, signal} from '@angular/core';
+import {Component, computed, inject, OnInit, signal} from '@angular/core';
 import {RootDataKeeperService} from '../../../common/root-data-keeper.service';
 import {TipForTranslation} from '../../models/tip-for-translation';
 import {MatDialogRef} from '@angular/material/dialog';
@@ -20,6 +20,7 @@ export class EditTipTranslationComponent implements OnInit {
   private _tip = signal<TipForTranslation>(null!);
   private _originalTip: TipForTranslation = null!;
   tip = this._tip.asReadonly();
+  isNew = computed(() => !this._tip()?.id);
   private _langKey1 = signal("");
   langKey1 = this._langKey1.asReadonly();
   private _langKey2 = signal("");
@@ -81,14 +82,19 @@ export class EditTipTranslationComponent implements OnInit {
       return;
     }
 
-    await firstValueFrom(this._networkService.saveTipTranslation(langKey, tipId, translationOnLang, adminKey)
-      .pipe(
-        tap({
-          error: error => {
-            this._toastService.error(error.message);
-          }
-        })
+    await firstValueFrom(
+      (
+        this.isNew()
+          ? this._networkService.createTip(this.tip(), adminKey)
+          : this._networkService.saveTipTranslation(langKey, tipId, translationOnLang, adminKey)
       )
+        .pipe(
+          tap({
+            error: error => {
+              this._toastService.error(error.message);
+            }
+          })
+        )
     );
 
     if (!!this._onSavedCallback) {

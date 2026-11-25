@@ -1,17 +1,14 @@
 <div class="row router-hr"></div>
 <h3>{{ rootData.translationRoot()?.translations?.admin_tips_list }}</h3>
 
-<!--TODO @if (rootData.canManageTips()) {
-  <div class="row ml-0 mr-0 mb-2">
-
-    <div class="btn col-auto mr-2 mt-2"
-         (click)="onCreateClick()"
-         [title]="rootData.translationRoot()?.translations?.create"
-    >
-      <img src="assets/from-bootstrap/plus.svg" class="btn-img"/>
-    </div>
+<div class="row ml-0 mr-0 mb-2 mt-2">
+  <div class="btn col-auto me-small"
+       (click)="onCreateClick()"
+       [title]="rootData.translationRoot()?.translations?.create"
+  >
+    <img src="/from-bootstrap/plus.svg" class="btn-img"/>
   </div>
-}-->
+</div>
 
 <div class="row ml-0 mr-0 mt-4 mb-2">
   <div>
@@ -37,6 +34,7 @@
           {{ lang.lang_key }}
         </th>
       }
+      <th></th>
     </tr>
     </thead>
     <tbody>
@@ -87,35 +85,6 @@
                      class="btn-img"
                      alt=""/>
               </div>
-
-              <!--TODO <div *ngIf="!rootData.canManageTips()" class="btn col-auto me-small"
-                   (click)="onEditClick(tip)"
-                   [title]="rootData.translationRoot?.translations.show_details"
-              >
-                <img src="assets/from-bootstrap/eye.svg" class="btn-img"/>
-              </div>
-
-              <div *ngIf="rootData.canManageTips()" class="btn col-auto me-small"
-                   [ngClass]="isEditingTip(tip) ? 'active' : ''"
-                   (click)="onEditClick(tip)"
-                   [title]="rootData.translationRoot?.translations.edit"
-              >
-                <img src="assets/from-bootstrap/pencil-fill.svg" class="btn-img"/>
-              </div>
-
-              <div *ngIf="rootData.canManageTips()" class="btn col-auto me-small"
-                   (click)="onDuplicateClick(tip)"
-                   [title]="rootData.translationRoot?.translations.duplicate_and_edit"
-              >
-                <img src="assets/from-bootstrap/stickies.svg" class="btn-img"/>
-              </div>
-
-              <div *ngIf="rootData.canManageTips() && !isEditingTip(tip)" class="btn col-auto me-small"
-                   (click)="onDeleteClick(tip)"
-                   [title]="rootData.translationRoot?.translations.delete"
-              >
-                <img src="assets/from-bootstrap/x.svg" class="btn-img"/>
-              </div>-->
             </div>
           </td>
           <td>
@@ -131,6 +100,15 @@
               {{ getLanguageFillingStatus(tip, lang) }}
             </td>
           }
+          <td>
+            <div class="btn col-auto me-small"
+                 [title]="rootData.translationRoot()?.translations?.delete"
+                 (click)="onDeleteClick(tip)">
+              <img src="/from-bootstrap/trash.svg"
+                   class="btn-img"
+                   alt=""/>
+            </div>
+          </td>
         </tr>
       }
     </tbody>

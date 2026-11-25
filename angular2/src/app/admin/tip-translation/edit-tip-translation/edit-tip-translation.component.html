@@ -2,7 +2,7 @@
 
   <div class="d-flex align-items-center">
     <h3 class="m-2 flex-grow-1 text-center">
-      {{ rootData.translationRoot()?.translations?.tip_of_the_day_word + " #" + (!!tip() ? tip().id : "") }}
+      {{ rootData.translationRoot()?.translations?.tip_of_the_day_word + " #" + (!!tip()?.id ? tip().id : "") }}
     </h3>
     <img src="/from-bootstrap/x.svg"
          (click)="onCancelClick()"
@@ -13,33 +13,35 @@
   @if (!!tip()) {
     <div class="d-flex">
 
-      <div class="col-6">
-        <div class="d-flex mb-2">
-          <img src="/from-bootstrap/translate.svg"
-               [alt]="rootData.translationRoot()?.translations?.language"
-               class="btn-img me-1"/>
-          <select [ngModel]="langKey1()"
-                  (ngModelChange)="setLang1($event)"
-                  class="me-1">
-            @for (languageItem of rootData.languagesList(); track languageItem.lang_key) {
-              <option [value]="languageItem.lang_key"
-                      [selected]="langKey1()===languageItem.lang_key">
-                {{ languageItem.lang_key + " - " + languageItem.comment }}
-              </option>
+      @if (!isNew()) {
+        <div class="col-6">
+          <div class="d-flex mb-2">
+            <img src="/from-bootstrap/translate.svg"
+                 [alt]="rootData.translationRoot()?.translations?.language"
+                 class="btn-img me-1"/>
+            <select [ngModel]="langKey1()"
+                    (ngModelChange)="setLang1($event)"
+                    class="me-1">
+              @for (languageItem of rootData.languagesList(); track languageItem.lang_key) {
+                <option [value]="languageItem.lang_key"
+                        [selected]="langKey1()===languageItem.lang_key">
+                  {{ languageItem.lang_key + " - " + languageItem.comment }}
+                </option>
+              }
+            </select>
+          </div>
+          <div class="row">
+            @if (!!tip().image_url) {
+              <div class="col-auto mb-2">
+                <img [src]="'https:' + tip().image_url" alt="">
+              </div>
             }
-          </select>
-        </div>
-        <div class="row">
-          @if (!!tip().image_url) {
-            <div class="col-auto mb-2">
-              <img [src]="'https:' + tip().image_url" alt="">
+            <div class="col-auto d-flex mb-2">
+              <p class="col-8 font-weight-bold align-self-center">{{ tip().tip_on_languages[langKey1()] }}</p>
             </div>
-          }
-          <div class="col-auto d-flex mb-2">
-            <p class="col-8 font-weight-bold align-self-center">{{ tip().tip_on_languages[langKey1()] }}</p>
           </div>
         </div>
-      </div>
+      }
 
       <div class="col-6">
         <div class="d-flex mb-2">

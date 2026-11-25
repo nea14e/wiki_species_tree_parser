@@ -151,4 +151,35 @@ export class TipTranslationComponent implements OnInit {
         }
       });
   }
+
+  onCreateClick() {
+    const matDialogRef = this._dialog.open(EditTipTranslationComponent, {
+      panelClass: 'customized-panel-dialog'
+    });
+    const tip = {
+      tip_on_languages: {}
+    } as TipForTranslation;
+    const langKey = this.rootData.selectedLanguageKey1();
+    matDialogRef.componentInstance.setCallerData(tip, langKey, (savedTip) => {
+      tip.tip_on_languages = savedTip.tip_on_languages;
+      this.reload();
+    });
+  }
+
+  onDeleteClick(tip: TipForTranslation) {
+    if (!this.rootData.adminPassword) {
+      return;
+    }
+    if (!confirm(this.rootData.translationRoot()?.translations.delete + "?")) {
+      return;
+    }
+    this._networkService.deleteTip(tip.id, this.rootData.adminPassword)
+      .subscribe({
+        next: _ => {
+          this.reload();
+        }, error: _ => {
+          this._toastService.error(this.rootData.translationRoot()?.translations.network_error);
+        }
+      })
+  }
 }
