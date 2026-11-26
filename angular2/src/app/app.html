@@ -113,17 +113,15 @@
                   {{ translationRoot()?.translations?.admin_filling_stats }}
                 </div>
               }
-              @if (rootData.canSeeTipTranslation()) {
-                <div class="btn col-auto me-2"
-                     (click)="onToTipTranslationClick()"
-                     [ngClass]="currentPage === PagesEnum.TipTranslation ? 'btn-selected' : '' "
-                >
-                  <img src="/from-bootstrap/patch-question-fill.svg"
-                       [alt]="translationRoot()?.translations?.admin_tips_list"
-                       class="btn-img"/>
-                  {{ translationRoot()?.translations?.admin_tips_list }}
-                </div>
-              }
+              <div class="btn col-auto me-2"
+                   (click)="onToTipTranslationClick()"
+                   [ngClass]="currentPage === PagesEnum.TipTranslation ? 'btn-selected' : '' "
+              >
+                <img src="/from-bootstrap/patch-question-fill.svg"
+                     [alt]="translationRoot()?.translations?.admin_tips_list"
+                     class="btn-img"/>
+                {{ translationRoot()?.translations?.admin_tips_list }}
+              </div>
               @if (rootData.canManageAdminUsers()) {
                 <div class="btn col-auto me-2"
                      (click)="onToAdminUsersClick()"

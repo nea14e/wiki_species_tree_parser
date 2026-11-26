@@ -1,0 +1,179 @@
+<div class="container-fluid">
+  <h1>{{ rootData.translationRoot()?.translations?.admin_users }}</h1>
+
+  <app-prod-db-warning [isTestDb]="isTestDb()"/>
+
+  <div class="row mt-2">
+    <div class="btn col-auto me-small"
+         (click)="onCreateClick()"
+         [title]="rootData.translationRoot()?.translations?.create"
+    >
+      <img src="/from-bootstrap/plus.svg" class="btn-img"/>
+    </div>
+  </div>
+
+  <div class="row mt-2">
+    <table class="table table-bordered table-striped table-hover">
+      <thead>
+      <tr>
+        <th>id:</th>
+        <th>description:</th>
+        <th>rights_list:</th>
+        <th>is_blocked:</th>
+        <th></th>
+      </tr>
+      </thead>
+      <tbody>
+        @for (user of adminUsers(); track user.id) {
+          <tr>
+            <td>{{ user.id }}</td>
+            <td>{{ user.description }}</td>
+            <td>{{ user.rights_list.join(", ") }}</td>
+            <td>
+              <input type="checkbox" disabled [value]="user.is_blocked"/>
+            </td>
+            <td>
+              <div class="btn col-auto mr-2 me-small"
+                   (click)="onEditClick(user)"
+                   [title]="rootData.translationRoot()?.translations?.edit"
+              >
+                <img src="/from-bootstrap/pencil-fill.svg" alt="" class="btn-img"/>
+              </div>
+              <div class="btn col-auto mr-2"
+                   (click)="onDeleteClick(user)"
+                   [title]="rootData.translationRoot()?.translations?.delete"
+              >
+                <img src="/from-bootstrap/trash.svg" alt="" class="btn-img"/>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (!!editingUser()) {
+    <div class="row mt-2">
+
+      <div class="row ml-2 mr-2 router-hr"></div>
+
+      <h4 class="row ml-2 mr-2">
+        Edit admin user:
+      </h4>
+
+      <div class="container-fluid">
+        <div class="row mt-4">
+          <div class="col-3">
+            id:
+          </div>
+          <div class="col-9">
+            {{ editingUser()!.id }}
+          </div>
+        </div>
+
+        <div class="row mt-4">
+          <div class="col-3">
+            description<span class="text-danger">*</span>:
+          </div>
+          <div class="col-9">
+            <input type="text" [(ngModel)]="editingUser()!.description">
+          </div>
+        </div>
+
+        <div class="row mt-4">
+          <div class="col-3">
+            password<span class="text-danger">*</span>:
+          </div>
+          <div class="col-9">
+            <input type="text" [(ngModel)]="editingUser()!.password">
+          </div>
+        </div>
+
+        <div class="row mt-4">
+          <div class="col-3">
+            rights_list:
+          </div>
+          <div class="col-9">
+            <div class="d-flex flex-column">
+              <label>
+                <input type="checkbox"
+                       [ngModel]="editingUser()!.rights_list.includes(RIGHTS.EDIT_DB_TASKS)"
+                       (ngModelChange)="onRightChanged($event, RIGHTS.EDIT_DB_TASKS)">
+                {{ RIGHTS.EDIT_DB_TASKS }}
+              </label>
+              <label>
+                <input type="checkbox" [ngModel]="editingUser()!.rights_list.includes(RIGHTS.EDIT_LANGUAGES_LIST)"
+                       (ngModelChange)="onRightChanged($event, RIGHTS.EDIT_LANGUAGES_LIST)">
+                {{ RIGHTS.EDIT_LANGUAGES_LIST }}
+              </label>
+              <label>
+                <input type="checkbox" [ngModel]="editingUser()!.rights_list.includes(RIGHTS.EDIT_TIPS_LIST)"
+                       (ngModelChange)="onRightChanged($event, RIGHTS.EDIT_TIPS_LIST)">
+                {{ RIGHTS.EDIT_TIPS_LIST }}
+              </label>
+
+              @for (langKey of addedLanguages(); track langKey) {
+                <div class="d-flex">
+                  <span>{{ getSelectedLanguageRight(langKey) }}</span>
+                  <img src="/from-bootstrap/x.svg"
+                       (click)="onDeleteLanguageRightClick(langKey)"
+                       [alt]="rootData.translationRoot()?.translations?.delete"
+                       class="btn-img cursor-pointer"/>
+                </div>
+              }
+
+              <div>Add right for language:</div>
+
+              <div class="d-flex align-items-center">
+                <select [(ngModel)]="languageToAdd"
+                        class="me-1">
+                  @for (languageItem of languagesToAddList(); track languageItem.lang_key) {
+                    <option [value]="languageItem.lang_key"
+                            [selected]="languageToAdd()===languageItem.lang_key">
+                      {{ languageItem.lang_key + " - " + languageItem.comment }}
+                    </option>
+                  }
+                </select>
+                <img (click)="onAddLanguageRightClick()"
+                     src="/from-bootstrap/plus.svg"
+                     alt=""
+                     class="btn-img cursor-pointer"/>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <div class="row mt-4">
+          <div class="col-3">
+            is_blocked:
+          </div>
+          <div class="col-9">
+            <label>
+              <input type="checkbox" [(ngModel)]="editingUser()!.is_blocked">
+              block user
+            </label>
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-start align-items-center">
+
+          <div class="btn me-2"
+               (click)="onCancelEditingClick()">
+            <img src="/from-bootstrap/arrow-left.svg" alt="" class="btn-img"/>
+            {{ rootData.translationRoot()?.translations?.cancel }}
+          </div>
+
+          <div class="btn"
+               (click)="onSaveEditingClick()">
+            <img src="/from-bootstrap/check-2.svg" alt="" class="btn-img"/>
+            {{ rootData.translationRoot()?.translations?.save }}
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  }
+
+</div>

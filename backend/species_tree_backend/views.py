@@ -694,7 +694,7 @@ def admin_get_admin_users(request):
     conn = connections["default"]
     cur = conn.cursor()
     cur.execute("""
-        SELECT COALESCE(json_agg(t ORDER BY t.description), '[]')
+        SELECT COALESCE(json_agg(t ORDER BY t.id), '[]')
         FROM public.admin_users t
     """)
     admin_users = list(cur.fetchone()[0])
