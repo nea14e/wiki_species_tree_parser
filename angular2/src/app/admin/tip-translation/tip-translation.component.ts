@@ -1,4 +1,4 @@
-import {ChangeDetectorRef, Component, inject, OnInit, signal} from '@angular/core';
+import {ChangeDetectorRef, Component, inject, OnDestroy, OnInit, signal} from '@angular/core';
 import {NetworkTipTranslationService} from './network-tip-translation.service';
 import {RootDataKeeperService} from '../../common/root-data-keeper.service';
 import {TipForTranslation} from '../models/tip-for-translation';
@@ -11,14 +11,14 @@ import {ToastrService} from 'ngx-toastr';
 import {ProdDbWarningComponent} from '../prod-db-warning/prod-db-warning.component';
 
 @Component({
-  selector: 'app-tip-translation.component',
+  selector: 'app-tip-translation',
   imports: [
     ProdDbWarningComponent
   ],
   templateUrl: './tip-translation.component.html',
   styleUrl: './tip-translation.component.css',
 })
-export class TipTranslationComponent implements OnInit {
+export class TipTranslationComponent implements OnInit, OnDestroy {
 
   readonly SHORT_TIP_TEXT_LENGTH = 160;
 
@@ -189,5 +189,9 @@ export class TipTranslationComponent implements OnInit {
           this._toastService.error(error);
         }
       })
+  }
+
+  ngOnDestroy() {
+    this._activatedRouteSubscription?.unsubscribe();
   }
 }

@@ -8,7 +8,7 @@ import {FormsModule} from '@angular/forms';
 import {firstValueFrom, tap} from 'rxjs';
 
 @Component({
-  selector: 'app-edit-tip-translation.component',
+  selector: 'app-edit-tip-translation',
   imports: [
     FormsModule
   ],

@@ -8,7 +8,7 @@ import {FormsModule} from '@angular/forms';
 import {RIGHTS} from '../models/right';
 
 @Component({
-  selector: 'app-admin-users.component',
+  selector: 'app-admin-users',
   imports: [
     ProdDbWarningComponent,
     FormsModule

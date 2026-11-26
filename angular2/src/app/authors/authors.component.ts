@@ -3,7 +3,7 @@ import {RootDataKeeperService} from '../common/root-data-keeper.service';
 import {MatDialogRef} from '@angular/material/dialog';
 
 @Component({
-  selector: 'app-authors.component',
+  selector: 'app-authors',
   imports: [],
   templateUrl: './authors.component.html',
   styleUrl: './authors.component.css',
