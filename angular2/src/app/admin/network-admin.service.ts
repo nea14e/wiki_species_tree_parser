@@ -34,7 +34,7 @@ export class BaseNetworkAdminService {
           return throwError(() => translatedMessage || NETWORK_ERROR_DEFAULT_MESSAGE);
         }),
         switchMap(response => {
-          if (response instanceof AdminResponse) {
+          if ("is_ok" in response) {
             if (response.is_ok === false) {
               if (!!response.message_translation_key) {
                 return throwError(() => this.rootData.translationRoot()?.translations[response.message_translation_key]);
