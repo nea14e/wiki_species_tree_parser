@@ -5,6 +5,7 @@ import {NetworkDbTasksService} from './network-db-tasks.service';
 import {FormsModule} from '@angular/forms';
 import {NgClass} from '@angular/common';
 import {ProdDbWarningComponent} from '../prod-db-warning/prod-db-warning.component';
+import {ToastrService} from 'ngx-toastr';
 
 @Component({
   selector: 'app-admin-tasks',
@@ -33,6 +34,7 @@ export class DbTasksComponent implements OnInit, OnDestroy {
 
   rootData = inject(RootDataKeeperService);
   private networkAdminService = inject(NetworkDbTasksService);
+  private _toastService = inject(ToastrService);
 
   tasks = signal<DbTask[]>([]);
   isTestDb = signal(false);
@@ -65,8 +67,9 @@ export class DbTasksComponent implements OnInit, OnDestroy {
         this.autoReloadTimeoutId = setTimeout(() => {
           this.reloadList();
         }, this.LIST_AUTORELOAD_INTERVAL);  // обновлять список каждые несколько секунд
-      }, error: error => {
-        alert(error);
+      },
+      error: error => {
+        this._toastService.error(error, undefined, {timeOut: 99999});
       }
     });
   }
@@ -141,8 +144,9 @@ export class DbTasksComponent implements OnInit, OnDestroy {
       next: adminResponse => {
         this.showBalloon(adminResponse.message);
         this.reloadList();
-      }, error: error => {
-        alert(error);
+      },
+      error: error => {
+        this._toastService.error(error);
       }
     });
   }
@@ -184,8 +188,9 @@ export class DbTasksComponent implements OnInit, OnDestroy {
         this.showBalloon(adminResponse.message);
         this.logShowingAutoScroll.set(true);
         this.reloadList();
-      }, error: error => {
-        alert(error);
+      },
+      error: error => {
+        this._toastService.error(error);
       }
     });
   }
@@ -198,8 +203,9 @@ export class DbTasksComponent implements OnInit, OnDestroy {
       next: adminResponse => {
         this.showBalloon(adminResponse.message);
         this.reloadList();
-      }, error: error => {
-        alert(error);
+      },
+      error: error => {
+        this._toastService.error(error);
       }
     });
   }

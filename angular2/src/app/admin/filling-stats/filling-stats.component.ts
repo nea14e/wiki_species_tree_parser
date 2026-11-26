@@ -5,6 +5,7 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {NetworkFillingStatsService} from './network-filling-stats.service';
 import {NgClass, NgStyle} from '@angular/common';
 import {FormsModule} from '@angular/forms';
+import {ToastrService} from 'ngx-toastr';
 
 @Component({
   selector: 'app-filling-stats',
@@ -32,6 +33,7 @@ export class FillingStatsComponent implements OnInit {
   activatedRoute = inject(ActivatedRoute);
   private networkAdminService = inject(NetworkFillingStatsService)
   private router = inject(Router);
+  private _toastService = inject(ToastrService);
 
   ngOnInit(): void {
     this.activatedRoute.queryParams.subscribe(params => {
@@ -54,7 +56,7 @@ export class FillingStatsComponent implements OnInit {
         },
         error: error => {
           this.isLoading.set(false);
-          alert(error);
+          this._toastService.error(error);
         }
       });
   }

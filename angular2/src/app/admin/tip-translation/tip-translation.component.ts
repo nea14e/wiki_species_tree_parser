@@ -1,7 +1,6 @@
 import {ChangeDetectorRef, Component, inject, OnInit, signal} from '@angular/core';
 import {NetworkTipTranslationService} from './network-tip-translation.service';
 import {RootDataKeeperService} from '../../common/root-data-keeper.service';
-import {NETWORK_ERROR_DEFAULT_MESSAGE} from '../../network.service';
 import {TipForTranslation} from '../models/tip-for-translation';
 import {ActivatedRoute, Router} from '@angular/router';
 import {LanguageListItem} from '../../models/language-list-item';
@@ -50,9 +49,10 @@ export class TipTranslationComponent implements OnInit {
           this._networkService.attachTipToTree(attachToTipId, speciesId, adminKey)
             .subscribe({
               next: (result) => {
-                this._toastService.info(result.message);
+                this._toastService.success(result.message);
                 this.reload();
-              }, error: error => {
+              },
+              error: error => {
                 this._toastService.error(error);
               }
             });
@@ -70,8 +70,9 @@ export class TipTranslationComponent implements OnInit {
         next: result => {
           this.isTestDb.set(result.is_test_db);
           this.tips.set(result.items);
-        }, error: _ => {
-          alert(this.rootData.translationRoot()?.translations.network_error || NETWORK_ERROR_DEFAULT_MESSAGE);
+        },
+        error: error => {
+          this._toastService.error(error);
         }
       });
   }
@@ -151,6 +152,9 @@ export class TipTranslationComponent implements OnInit {
       .subscribe({
         next: _ => {
           this.reload();
+        },
+        error: error => {
+          this._toastService.error(error);
         }
       });
   }
@@ -180,8 +184,9 @@ export class TipTranslationComponent implements OnInit {
       .subscribe({
         next: _ => {
           this.reload();
-        }, error: _ => {
-          this._toastService.error(this.rootData.translationRoot()?.translations.network_error);
+        },
+        error: error => {
+          this._toastService.error(error);
         }
       })
   }

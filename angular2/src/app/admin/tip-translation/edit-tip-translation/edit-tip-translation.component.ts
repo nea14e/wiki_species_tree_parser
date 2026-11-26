@@ -91,7 +91,7 @@ export class EditTipTranslationComponent implements OnInit {
         .pipe(
           tap({
             error: error => {
-              this._toastService.error(error.message);
+              this._toastService.error(error);
             }
           })
         )
