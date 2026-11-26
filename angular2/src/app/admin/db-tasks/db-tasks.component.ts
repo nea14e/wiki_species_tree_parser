@@ -4,12 +4,14 @@ import {RootDataKeeperService} from '../../common/root-data-keeper.service';
 import {NetworkDbTasksService} from './network-db-tasks.service';
 import {FormsModule} from '@angular/forms';
 import {NgClass} from '@angular/common';
+import {ProdDbWarningComponent} from '../prod-db-warning/prod-db-warning.component';
 
 @Component({
   selector: 'app-admin-tasks',
   imports: [
     FormsModule,
-    NgClass
+    NgClass,
+    ProdDbWarningComponent
   ],
   templateUrl: './db-tasks.component.html',
   styleUrl: './db-tasks.component.css',

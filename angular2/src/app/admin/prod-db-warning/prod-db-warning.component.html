@@ -1,0 +1,11 @@
+<div class="row ml-0 mr-0 mt-4 mb-2">
+  <div>
+    @if (isTestDb() === true) {
+      <div>You are working with TEST database</div>
+    }
+    @if (isTestDb() === false) {
+      <div class="red-text">You are working with PRODUCTION database</div>
+    }
+    <small>To change database please edit BACKEND_IS_USE_TEST_DB variable in Config.py</small>
+  </div>
+</div>

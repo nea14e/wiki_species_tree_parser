@@ -9,10 +9,13 @@ import {MatDialog} from '@angular/material/dialog';
 import {EditTipTranslationComponent} from './edit-tip-translation/edit-tip-translation.component';
 import {Subscription} from 'rxjs';
 import {ToastrService} from 'ngx-toastr';
+import {ProdDbWarningComponent} from '../prod-db-warning/prod-db-warning.component';
 
 @Component({
   selector: 'app-tip-translation.component',
-  imports: [],
+  imports: [
+    ProdDbWarningComponent
+  ],
   templateUrl: './tip-translation.component.html',
   styleUrl: './tip-translation.component.css',
 })
