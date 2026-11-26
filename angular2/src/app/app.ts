@@ -31,7 +31,7 @@ export class App implements OnInit, OnDestroy {
   private _languagesChangedSubscription: Subscription | null = null;
   private _dialog = inject(MatDialog);
   isAdminMode = signal(false);  // активируется по URL "/admin" и его продолжениям
-  adminLoginResult = signal<string | null>(null);
+  adminLoginGreeting = signal<string | null>(null);
   JSON = JSON;
   currentPage = PagesEnum.Tree;
   PagesEnum = PagesEnum;
@@ -139,28 +139,15 @@ export class App implements OnInit, OnDestroy {
     this.networkAdminService.tryLogin(this.rootData.adminPassword).subscribe({
       next: data => {
         this.isAdminMode.set(true);
-        this.adminLoginResult.set(this.translationRoot()?.translations.admin_welcome_part_1 + data.description);
-        this.rootData.adminLoginInfo = data;
-        this.adminRedirectWithRights();
+        this.adminLoginGreeting.set(this.translationRoot()?.translations.admin_welcome_part_1 + data.description);
+        this.rootData.adminLoginInfo.set(data);
+        this.router.navigate(['tip-translation']);
       }, error: error => {
-        this.adminLoginResult.set(error);
-        this.rootData.adminLoginInfo = null;
+        this.adminLoginGreeting.set(error);
+        this.rootData.adminLoginInfo.set(null);
         this.onTipClick();
       }
     });
-  }
-
-  private adminRedirectWithRights(): void {
-    if (this.rootData.canManageDbTasks()) {
-      this.router.navigate(['authors'])  // navigate to some another component previously to refresh db-tasks
-        .then(() => this.router.navigate(['admin/db-tasks']));  // Show db tasks admin panel
-      return;
-    }
-    if (this.rootData.canSeeTipTranslation()) {
-      this.router.navigate(['authors'])
-        .then(() => this.router.navigate(['tip-translation']));
-      return;
-    }
   }
 
   ngOnDestroy() {

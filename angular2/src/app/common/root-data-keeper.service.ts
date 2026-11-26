@@ -13,7 +13,7 @@ import {LanguageListItem} from '../models/language-list-item';
 export class RootDataKeeperService {
 
   public adminPassword: string | null = null;
-  public adminLoginInfo: AdminLoginInfo | null = null;
+  public adminLoginInfo = signal<AdminLoginInfo | null>(null);
   languagesList = signal<LanguageListItem[]>([]);
   private _selectedLanguageKey1 = signal<SelectedLanguageKey1>("auto");
   public selectedLanguageKey1 = this._selectedLanguageKey1.asReadonly();
@@ -51,57 +51,29 @@ export class RootDataKeeperService {
   }
 
   checkRight(r: string): boolean {
-    return !!this.adminLoginInfo
-      && this.adminLoginInfo.rights_list.some(right =>
-        right.r === RIGHTS.SUPER_ADMIN.r
-        || right.r === r
-      );
+    const adminLoginInfo = this.adminLoginInfo();
+    return !!adminLoginInfo && !!adminLoginInfo.rights_list
+      && (adminLoginInfo.rights_list.includes(RIGHTS.SUPER_ADMIN)
+        || adminLoginInfo.rights_list.includes(r));
   }
 
   canManageDbTasks(): boolean {
-    return !!this.adminLoginInfo
-      && this.adminLoginInfo.rights_list.some(right =>
-        right.r === RIGHTS.SUPER_ADMIN.r
-        || right.r === RIGHTS.EDIT_DB_TASKS.r
-      );
+    return this.checkRight(RIGHTS.EDIT_DB_TASKS);
   }
 
   canManageLanguages(): boolean {
-    return !!this.adminLoginInfo
-      && this.adminLoginInfo.rights_list.some(right =>
-        right.r === RIGHTS.SUPER_ADMIN.r
-        || right.r === RIGHTS.EDIT_LANGUAGES_LIST.r
-      );
+    return this.checkRight(RIGHTS.EDIT_LANGUAGES_LIST);
   }
 
   canManageTips(): boolean {
-    return !!this.adminLoginInfo
-      && this.adminLoginInfo.rights_list.some(right =>
-        right.r === RIGHTS.SUPER_ADMIN.r
-        || right.r === RIGHTS.EDIT_TIPS_LIST.r
-      );
+    return this.checkRight(RIGHTS.EDIT_TIPS_LIST);
   }
 
   canTranslateTipToLanguage(langKey: string): boolean {
-    return !!this.adminLoginInfo
-      && this.adminLoginInfo.rights_list.some(right =>
-        right.r === RIGHTS.SUPER_ADMIN.r
-        || right.r === RIGHTS.EDIT_TIPS_LIST.r
-        || right.r === langKey
-      );
-  }
-
-  canSeeTipTranslation(): boolean {
-    return !!this.adminLoginInfo
-      && this.adminLoginInfo.rights_list.some(right =>
-        right.r !== RIGHTS.EDIT_LANGUAGES_LIST.r
-      );
+    return this.checkRight(RIGHTS.EDIT_TIPS_LIST) || this.checkRight(langKey);
   }
 
   canManageAdminUsers(): boolean {
-    return !!this.adminLoginInfo
-      && this.adminLoginInfo.rights_list.some(right =>
-        right.r === RIGHTS.SUPER_ADMIN.r
-      );
+    return this.checkRight(RIGHTS.SUPER_ADMIN);
   }
 }

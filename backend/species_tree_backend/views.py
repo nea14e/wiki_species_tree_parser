@@ -228,7 +228,7 @@ def admin_try_login(request):
     if password == Config.BACKEND_ADMIN_PASSWORD:
         user = {
             "description": "Super-admin",
-            "rights_list": [{"r": RIGHTS.SUPER_ADMIN}]
+            "rights_list": [RIGHTS.SUPER_ADMIN]
         }
     else:
         conn = connections["default"]

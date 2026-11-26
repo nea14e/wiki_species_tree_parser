@@ -1,9 +1,7 @@
-import {Right} from './right';
-
 export class AdminUser {
   id!: number;
   description!: string;
   password!: string;
-  rights_list: Right[] = [];
+  rights_list: string[] = [];
   is_blocked = false;
 }

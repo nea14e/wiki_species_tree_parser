@@ -22,10 +22,10 @@ SELECT CASE
          WHEN NOT EXISTS(
              SELECT 1
              FROM public.admin_users
-                    CROSS JOIN jsonb_array_elements(rights_list) i(item)
+                    CROSS JOIN jsonb_array_elements_text(rights_list) i(item)
              WHERE password = user_password
                AND is_blocked = FALSE
-               AND (i.item ->> 'r') IN (SELECT json_array_elements_text(right_rs_list))
+               AND i.item IN (SELECT json_array_elements_text(right_rs_list))
            ) THEN 'admin_error_no_right'
          ELSE 'OK'
          END;
