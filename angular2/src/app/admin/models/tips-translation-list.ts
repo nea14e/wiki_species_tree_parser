@@ -1,6 +1,5 @@
 import {TipForTranslation} from './tip-for-translation';
+import {AdminList} from './admin-list';
 
-export class TipsTranslationList {
-  tips: TipForTranslation[] = [];
-  is_test_db!: boolean;
+export class TipsTranslationList extends AdminList<TipForTranslation> {
 }

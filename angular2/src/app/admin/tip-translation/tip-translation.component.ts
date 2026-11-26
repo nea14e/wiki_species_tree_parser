@@ -69,7 +69,7 @@ export class TipTranslationComponent implements OnInit {
       .subscribe({
         next: result => {
           this.isTestDb.set(result.is_test_db);
-          this.tips.set(result.tips);
+          this.tips.set(result.items);
         }, error: _ => {
           alert(this.rootData.translationRoot()?.translations.network_error || NETWORK_ERROR_DEFAULT_MESSAGE);
         }

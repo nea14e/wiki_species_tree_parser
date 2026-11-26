@@ -56,7 +56,7 @@ export class DbTasksComponent implements OnInit, OnDestroy {
     }
     this.networkAdminService.getDbTasks(this.rootData.adminPassword).subscribe({
       next: data => {
-        this.tasks.set(data.tasks);
+        this.tasks.set(data.items);
         this.isTestDb.set(data.is_test_db);
         this.updateShowedLog();
         if (!!this.autoReloadTimeoutId) {

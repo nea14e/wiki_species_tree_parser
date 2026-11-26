@@ -331,7 +331,7 @@ def admin_get_tasks(request):
     tasks.append(MIGRATION_TASK)
     tasks = DbTaskManager.get_instance().get_tasks_states(tasks)  # добавлем к задачам их состояние запущена/не запущена, последние логи
     return JsonResponse(
-        {"tasks": tasks, "is_test_db": Config.BACKEND_IS_USE_TEST_DB},
+        {"items": tasks, "is_test_db": Config.BACKEND_IS_USE_TEST_DB},
         safe=False
     )  # unsafe указывается только для запросов БД на языке SQL
 
@@ -467,7 +467,7 @@ def admin_get_all_tips_translations(request):
     """, (language_key,))
     tips = list(cur.fetchone()[0])
     return JsonResponse(
-        {"tips": tips, "is_test_db": Config.BACKEND_IS_USE_TEST_DB},
+        {"items": tips, "is_test_db": Config.BACKEND_IS_USE_TEST_DB},
         safe=False
     )  # unsafe указывается только для запросов БД на языке SQL
 
@@ -699,7 +699,7 @@ def admin_get_admin_users(request):
     """)
     admin_users = list(cur.fetchone()[0])
     return JsonResponse(
-        {"admin_users": admin_users, "is_test_db": Config.BACKEND_IS_USE_TEST_DB},
+        {"items": admin_users, "is_test_db": Config.BACKEND_IS_USE_TEST_DB},
         safe=False
     )  # unsafe указывается только для запросов БД на языке SQL
 

@@ -1,6 +1,5 @@
 import {DbTask} from './db-task';
+import {AdminList} from './admin-list';
 
-export class DbTasksList {
-  tasks: DbTask[] = [];
-  is_test_db!: boolean;
+export class DbTasksList extends AdminList<DbTask> {
 }
