@@ -23,6 +23,10 @@
   cursor: pointer;
 }
 
+.cursor-not-allowed {
+  cursor: not-allowed;
+}
+
 .btn {
   background-color: var(--item-color-0);
   border: 2px solid black;

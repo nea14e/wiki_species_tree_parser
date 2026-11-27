@@ -68,7 +68,8 @@
           <div class="col-auto d-flex mb-2">
           <textarea [(ngModel)]="tip().tip_on_languages[langKey2()]"
                     (keyup)="autoGrowTextArea($event)"
-                    class="resize-horizontal not-too-small-textarea">
+                    class="resize-horizontal not-too-small-textarea"
+                    [disabled]="!rootData.canTranslateTipToLanguage(langKey2())">
           </textarea>
           </div>
         </div>
@@ -79,18 +80,18 @@
 
   <div class="d-flex justify-content-between align-items-center m-2">
     <div class="btn me-2"
-         (click)="onCancelClick()"
-    >
+         (click)="onCancelClick()">
       <img src="/from-bootstrap/arrow-left.svg" class="btn-img" alt=""/>
       {{ rootData.translationRoot()?.translations?.cancel }}
     </div>
 
-    <div class="btn"
-         (click)="onSaveClick()"
-    >
-      <img src="/from-bootstrap/check-2.svg" class="btn-img" alt=""/>
-      {{ rootData.translationRoot()?.translations?.save }}
-    </div>
+    @if (rootData.canTranslateTipToLanguage(langKey2())) {
+      <div class="btn"
+           (click)="onSaveClick()">
+        <img src="/from-bootstrap/check-2.svg" class="btn-img" alt=""/>
+        {{ rootData.translationRoot()?.translations?.save }}
+      </div>
+    }
   </div>
 
 </div>

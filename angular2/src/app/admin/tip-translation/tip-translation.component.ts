@@ -106,10 +106,18 @@ export class TipTranslationComponent implements OnInit, OnDestroy {
   }
 
   getLanguageFillingStatus(tip: TipForTranslation, lang: LanguageListItem) {
+    let result;
     if (lang.lang_key in tip.tip_on_languages && !!tip.tip_on_languages[lang.lang_key]) {
-      return "V";
+      result = "V";
+    } else {
+      result = "X";
     }
-    return "X";
+
+    if (!this.rootData.canTranslateTipToLanguage(lang.lang_key)) {
+      result = "[" + result + "]";
+    }
+
+    return result;
   }
 
   onTipTranslationClick(tip: TipForTranslation, lang: LanguageListItem) {
@@ -123,6 +131,14 @@ export class TipTranslationComponent implements OnInit, OnDestroy {
   }
 
   getColorForTipCell(tip: TipForTranslation, lang: LanguageListItem) {
+    if (!this.rootData.canTranslateTipToLanguage(lang.lang_key)) {
+      if (!!tip.tip_on_languages[lang.lang_key]) {
+        return '#9eb89e';
+      } else {
+        return '#d2afaf';
+      }
+    }
+
     if (!!tip.tip_on_languages[lang.lang_key]) {
       return '#a6dca6';
     } else {

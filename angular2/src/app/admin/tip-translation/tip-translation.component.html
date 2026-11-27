@@ -1,14 +1,16 @@
 <div class="row router-hr"></div>
 <h3>{{ rootData.translationRoot()?.translations?.admin_tips_list }}</h3>
 
-<div class="row ml-0 mr-0 mb-2 mt-2">
-  <div class="btn col-auto me-small"
-       (click)="onCreateClick()"
-       [title]="rootData.translationRoot()?.translations?.create"
-  >
-    <img src="/from-bootstrap/plus.svg" class="btn-img"/>
+@if (rootData.canManageTips()) {
+  <div class="row ml-0 mr-0 mb-2 mt-2">
+    <div class="btn col-auto me-small"
+         (click)="onCreateClick()"
+         [title]="rootData.translationRoot()?.translations?.create"
+    >
+      <img src="/from-bootstrap/plus.svg" class="btn-img"/>
+    </div>
   </div>
-</div>
+}
 
 <app-prod-db-warning [isTestDb]="isTestDb()"/>
 
@@ -24,7 +26,9 @@
           {{ lang.lang_key }}
         </th>
       }
-      <th></th>
+      @if (rootData.canManageTips()) {
+        <th></th>
+      }
     </tr>
     </thead>
     <tbody>
@@ -59,22 +63,26 @@
                      alt=""/>
               </div>
 
-              <div class="btn col-auto me-small"
-                   [title]="rootData.translationRoot()?.translations?.attach_to_tree"
-                   (click)="onAttachToTreeClick(tip)">
-                <img src="/from-bootstrap/diagram-3.svg"
-                     class="btn-img"
-                     alt=""/>
-              </div>
+              @if (rootData.canManageTips()) {
+                <div class="btn col-auto me-small"
+                     [title]="rootData.translationRoot()?.translations?.attach_to_tree"
+                     (click)="onAttachToTreeClick(tip)">
+                  <img src="/from-bootstrap/diagram-3.svg"
+                       class="btn-img"
+                       alt=""/>
+                </div>
+              }
 
-              <div class="btn col-auto me-small"
-                   [title]="rootData.translationRoot()?.translations?.detach_from_tree"
-                   (click)="!!tip.species_id ? onDetachFromTreeClick(tip) : $event.stopPropagation()"
-                   [class.disabled]="!tip.species_id">
-                <img src="/from-bootstrap/x.svg"
-                     class="btn-img"
-                     alt=""/>
-              </div>
+              @if (rootData.canManageTips()) {
+                <div class="btn col-auto me-small"
+                     [title]="rootData.translationRoot()?.translations?.detach_from_tree"
+                     (click)="!!tip.species_id ? onDetachFromTreeClick(tip) : $event.stopPropagation()"
+                     [class.disabled]="!tip.species_id">
+                  <img src="/from-bootstrap/x.svg"
+                       class="btn-img"
+                       alt=""/>
+                </div>
+              }
             </div>
           </td>
           <td>
@@ -84,21 +92,23 @@
           </td>
           @for (lang of rootData.languagesList(); track lang.lang_key) {
             <td (click)="onTipTranslationClick(tip, lang)"
-                class="pointer"
+                [class]="rootData.canTranslateTipToLanguage(lang.lang_key) ? 'cursor-pointer' : 'cursor-not-allowed'"
                 [title]="getShortTipTranslatedText(tip, lang)"
                 [style.background]="getColorForTipCell(tip, lang)">
               {{ getLanguageFillingStatus(tip, lang) }}
             </td>
           }
-          <td>
-            <div class="btn col-auto me-small"
-                 [title]="rootData.translationRoot()?.translations?.delete"
-                 (click)="onDeleteClick(tip)">
-              <img src="/from-bootstrap/trash.svg"
-                   class="btn-img"
-                   alt=""/>
-            </div>
-          </td>
+          @if (rootData.canManageTips()) {
+            <td>
+              <div class="btn col-auto me-small"
+                   [title]="rootData.translationRoot()?.translations?.delete"
+                   (click)="onDeleteClick(tip)">
+                <img src="/from-bootstrap/trash.svg"
+                     class="btn-img"
+                     alt=""/>
+              </div>
+            </td>
+          }
         </tr>
       }
     </tbody>
