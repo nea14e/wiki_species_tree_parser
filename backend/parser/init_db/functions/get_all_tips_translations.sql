@@ -10,7 +10,7 @@ WITH admin_lang_cte AS (
   WHERE is_main_for_admins = TRUE
   LIMIT 1
 )
-SELECT COALESCE(json_agg(t.* ORDER BY COALESCE(t.title_by_language, t.title_by_admin, t.title_by_latin), t.id), '[]')
+SELECT COALESCE(json_agg(t.* ORDER BY t.id), '[]')
 FROM (
        SELECT ti.*,
               li.id                                              AS species_id,
