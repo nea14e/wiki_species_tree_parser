@@ -1,16 +1,22 @@
 <div class="row router-hr"></div>
 <h3>{{ rootData.translationRoot()?.translations?.admin_tips_list }}</h3>
 
-@if (rootData.canManageTips()) {
-  <div class="row ml-0 mr-0 mb-2 mt-2">
+<div class="row mb-2 mt-2">
+  @if (rootData.canManageTips()) {
     <div class="btn col-auto me-small"
          (click)="onCreateClick()"
-         [title]="rootData.translationRoot()?.translations?.create"
-    >
+         [title]="rootData.translationRoot()?.translations?.create">
       <img src="/from-bootstrap/plus.svg" class="btn-img"/>
     </div>
+  }
+
+  <div class="btn col-auto"
+       (click)="isLoading() ? $event.stopPropagation() : reload()"
+       [ngClass]="isLoading() ? 'active' : ''"
+       title="Reload">
+    <img src="/from-bootstrap/arrow-clockwise.svg" alt="" class="btn-img"/>
   </div>
-}
+</div>
 
 <app-prod-db-warning [isTestDb]="isTestDb()"/>
 
