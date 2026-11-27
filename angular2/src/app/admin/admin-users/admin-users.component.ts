@@ -6,6 +6,7 @@ import {ProdDbWarningComponent} from '../prod-db-warning/prod-db-warning.compone
 import {ToastrService} from 'ngx-toastr';
 import {FormsModule} from '@angular/forms';
 import {RIGHTS} from '../models/right';
+import {CopyToClipboardService} from '../../common/copy-to-clipboard.service';
 
 @Component({
   selector: 'app-admin-users',
@@ -43,6 +44,7 @@ export class AdminUsersComponent implements OnInit {
   rootData = inject(RootDataKeeperService);
   private _networkService = inject(NetworkAdminUsersService);
   private _toastService = inject(ToastrService);
+  private _clipboardService = inject(CopyToClipboardService);
 
   ngOnInit() {
     this.reload();
@@ -197,5 +199,14 @@ export class AdminUsersComponent implements OnInit {
 
     const copyToTriggerSignal = JSON.parse(JSON.stringify(editingUser));
     this.editingUser.set(copyToTriggerSignal);
+  }
+
+  onCopyPasswordClick() {
+    const editingUser = this.editingUser();
+    if (!editingUser) {
+      return;
+    }
+    this._clipboardService.copy(editingUser.password);
+    this._toastService.success("Password copied");
   }
 }

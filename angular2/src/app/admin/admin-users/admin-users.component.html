@@ -85,7 +85,15 @@
             password<span class="text-danger">*</span>:
           </div>
           <div class="col-9">
-            <input type="text" [(ngModel)]="editingUser()!.password">
+            <div class="d-flex">
+              <input type="password"
+                     [(ngModel)]="editingUser()!.password"
+                     class="me-small">
+              <img (click)="onCopyPasswordClick()"
+                   src="/from-bootstrap/copy.svg"
+                   alt=""
+                   class="btn-img cursor-pointer"/>
+            </div>
           </div>
         </div>
 
