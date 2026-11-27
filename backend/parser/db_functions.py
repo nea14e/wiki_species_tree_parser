@@ -103,6 +103,7 @@ class DbFunctions:
 
         # Таблица с админ-пользователями
         create_table("changed_tips", "Таблица с изменениями советов")
+        run_script("tables", "changed_tips_ADD_last_modified")
 
         # Таблица с кешем запросов к дереву
         create_table("get_tree_cache", "Таблица с кешем запросов к дереву")

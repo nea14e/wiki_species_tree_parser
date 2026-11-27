@@ -1,4 +1,5 @@
 import {TranslationsByLanguages} from './translations-by-languages';
+import {TipModificationDictionary} from './tip-modification-dictionary';
 
 export interface TipForTranslation {
   id: number;
@@ -13,4 +14,5 @@ export interface TipForTranslation {
   title_by_language: string;
   rank_by_admin: string;
   rank_by_language: string;
+  modified_by_users: TipModificationDictionary;
 }

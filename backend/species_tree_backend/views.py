@@ -460,11 +460,17 @@ def admin_get_filling_stats(request):
 def admin_get_all_tips_translations(request):
     accept_language = request.headers['Accept-Language']
     language_key = get_language_key(accept_language)
+
+    user_id = _get_admin_user_id_by_password_internal(request)
+
     conn = connections["default"]
     cur = conn.cursor()
     cur.execute("""
-        SELECT public.get_all_tips_translations(_language_key := %s);
-    """, (language_key,))
+        SELECT public.get_all_tips_translations(
+            _language_key := %s,
+            _user_id := %s
+        );
+    """, (language_key, user_id,))
     tips = list(cur.fetchone()[0])
     return JsonResponse(
         {"items": tips, "is_test_db": Config.BACKEND_IS_USE_TEST_DB},
@@ -526,13 +532,31 @@ def admin_edit_tip(request):
 @check_right_request_decorator([RIGHTS.EDIT_LANGUAGES_LIST, RIGHTS.EDIT_TIPS_LIST])
 def admin_delete_tip(request):
     body = json.loads(request.body)
+
+    user_id = _get_admin_user_id_by_password_internal(request)
+
     conn = connections["default"]
     cur = conn.cursor()
     cur.execute("""
+        WITH log_upd AS (
+            UPDATE public.changed_tips
+            SET admin_user_id = %(user_id)s,  -- only user last modified by, prev user is rewritten
+                read_by_user_ids = '[]'::jsonb  -- nobody read yet
+            WHERE tip_id = %(tip_id)s
+                AND lang_key IS NULL 
+            RETURNING 1
+        ), log_ins AS (
+            INSERT INTO public.changed_tips (tip_id, lang_key, admin_user_id, read_by_user_ids)
+            SELECT %(tip_id)s, NULL, %(user_id)s, '[]'::jsonb
+            WHERE NOT EXISTS(SELECT 1 FROM log_upd)
+        )
         UPDATE public.tips_of_the_day
         SET is_deleted = TRUE
-        WHERE id = %s;
-    """, (body["id"],))
+        WHERE id = %(tip_id)s;
+    """, {
+        "tip_id": int(body["id"]),
+        "user_id": user_id,
+    })
     return JsonResponse({"is_ok": True, "message": "Tip {id} deleted successfully.".format(id=body["id"])})
 
 

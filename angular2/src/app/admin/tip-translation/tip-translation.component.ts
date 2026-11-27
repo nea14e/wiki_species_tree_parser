@@ -10,6 +10,7 @@ import {Subscription} from 'rxjs';
 import {ToastrService} from 'ngx-toastr';
 import {ProdDbWarningComponent} from '../prod-db-warning/prod-db-warning.component';
 import {NgClass} from '@angular/common';
+import {HashColorService} from '../../common/hash-color.service';
 
 @Component({
   selector: 'app-tip-translation',
@@ -36,6 +37,7 @@ export class TipTranslationComponent implements OnInit, OnDestroy {
   private _router = inject(Router);
   private _toastService = inject(ToastrService);
   private _dialog = inject(MatDialog);
+  private _hashColorService = inject(HashColorService);
 
   ngOnInit() {
     this.reload();
@@ -150,6 +152,17 @@ export class TipTranslationComponent implements OnInit, OnDestroy {
     } else {
       return '#f57c7c';
     }
+  }
+
+  getBorderForTipCell(tip: TipForTranslation, lang: LanguageListItem) {
+    if (!(lang.lang_key in tip.modified_by_users)) {
+      return '#ffffff'
+    }
+
+    const tipModificationInfo = tip.modified_by_users[lang.lang_key];
+    const color = this._hashColorService.stringToColor(tipModificationInfo.user_name);
+    console.log('string:', tipModificationInfo.user_name, 'color:', color);
+    return color;
   }
 
   onAttachToTreeClick(tip: TipForTranslation) {

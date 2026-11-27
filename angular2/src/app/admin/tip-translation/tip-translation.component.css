@@ -1,0 +1,7 @@
+.table-with-colored-borders {
+  border-collapse: separate;
+}
+
+.border-colored-td {
+  border: 4px solid transparent;
+}

@@ -27,7 +27,7 @@
 <app-prod-db-warning [isTestDb]="isTestDb()"/>
 
 <div class="row ml-0 mr-0">
-  <table class="table table-bordered container-fluid">
+  <table class="table table-bordered container-fluid table-with-colored-borders">
     <thead>
     <tr>
       <th></th>
@@ -106,7 +106,9 @@
             <td (click)="onTipTranslationClick(tip, lang)"
                 [class]="rootData.canTranslateTipToLanguage(lang.lang_key) ? 'cursor-pointer' : 'cursor-not-allowed'"
                 [title]="getShortTipTranslatedText(tip, lang)"
-                [style.background]="getColorForTipCell(tip, lang)">
+                [style.background]="getColorForTipCell(tip, lang)"
+                [style.border-color]="getBorderForTipCell(tip, lang)"
+                class="border-colored-td">
               {{ getLanguageFillingStatus(tip, lang) }}
             </td>
           }
