@@ -25,5 +25,6 @@ FROM (
               LEFT JOIN PUBLIC.list li ON ti.list_id = li.id
               LEFT JOIN public.ranks r ON li.type = r.type
               LEFT JOIN admin_lang_cte ON TRUE
+       WHERE ti.is_deleted = FALSE
      ) t
 $$;

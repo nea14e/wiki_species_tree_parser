@@ -529,7 +529,8 @@ def admin_delete_tip(request):
     conn = connections["default"]
     cur = conn.cursor()
     cur.execute("""
-        DELETE FROM public.tips_of_the_day
+        UPDATE public.tips_of_the_day
+        SET is_deleted = TRUE
         WHERE id = %s;
     """, (body["id"],))
     return JsonResponse({"is_ok": True, "message": "Tip {id} deleted successfully.".format(id=body["id"])})
