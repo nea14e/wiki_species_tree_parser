@@ -141,7 +141,7 @@ export class App implements OnInit, OnDestroy {
         this.isAdminMode.set(true);
         this.adminLoginGreeting.set(this.translationRoot()?.translations.admin_welcome_part_1 + data.description);
         this.rootData.adminLoginInfo.set(data);
-        this.router.navigate(['tip-translation']);
+        this.router.navigate(['admin', 'tip-translation']);
       }, error: error => {
         this.adminLoginGreeting.set(error);
         this.rootData.adminLoginInfo.set(null);
