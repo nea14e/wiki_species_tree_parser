@@ -3,19 +3,25 @@
 
 <div class="row mb-2 mt-2">
   @if (rootData.canManageTips()) {
-    <div class="btn col-auto me-small"
+    <div class="btn ms-2 col-auto me-2"
          (click)="onCreateClick()"
          [title]="rootData.translationRoot()?.translations?.create">
-      <img src="/from-bootstrap/plus.svg" class="btn-img"/>
+      <img src="/from-bootstrap/plus.svg" class="btn-img" alt=""/>
     </div>
   }
 
-  <div class="btn col-auto"
+  <div class="btn col-auto me-2"
        (click)="isLoading() ? $event.stopPropagation() : reload()"
        [ngClass]="isLoading() ? 'active' : ''"
        title="Reload">
     <img src="/from-bootstrap/arrow-clockwise.svg" alt="" class="btn-img"/>
   </div>
+
+  @if (!!isLoading()) {
+    <div class="col-auto loading-text">
+      Loading...
+    </div>
+  }
 </div>
 
 <app-prod-db-warning [isTestDb]="isTestDb()"/>

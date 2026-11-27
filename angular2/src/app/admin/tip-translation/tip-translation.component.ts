@@ -9,11 +9,13 @@ import {EditTipTranslationComponent} from './edit-tip-translation/edit-tip-trans
 import {Subscription} from 'rxjs';
 import {ToastrService} from 'ngx-toastr';
 import {ProdDbWarningComponent} from '../prod-db-warning/prod-db-warning.component';
+import {NgClass} from '@angular/common';
 
 @Component({
   selector: 'app-tip-translation',
   imports: [
-    ProdDbWarningComponent
+    ProdDbWarningComponent,
+    NgClass
   ],
   templateUrl: './tip-translation.component.html',
   styleUrl: './tip-translation.component.css',
@@ -24,6 +26,7 @@ export class TipTranslationComponent implements OnInit, OnDestroy {
 
   isTestDb = signal(false);
   tips = signal<TipForTranslation[]>([]);
+  isLoading = signal(false);
 
   rootData = inject(RootDataKeeperService);
   private _networkService = inject(NetworkTipTranslationService);
@@ -65,14 +68,17 @@ export class TipTranslationComponent implements OnInit, OnDestroy {
       return;
     }
 
+    this.isLoading.set(true);
     this._networkService.getTipsTranslations(this.rootData.adminPassword)
       .subscribe({
         next: result => {
           this.isTestDb.set(result.is_test_db);
           this.tips.set(result.items);
+          this.isLoading.set(false);
         },
         error: error => {
           this._toastService.error(error);
+          this.isLoading.set(false);
         }
       });
   }

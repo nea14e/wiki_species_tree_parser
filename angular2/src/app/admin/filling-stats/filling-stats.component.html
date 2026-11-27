@@ -28,21 +28,21 @@
     </h4>
   </div>
   <div class="row">
-    <div class="btn col-auto mr-2 mt-2 mb-2"
+    <div class="btn col-auto ms-2 mt-2 mb-2 me-2"
          title="Home"
          (click)="home()"
          [ngClass]="bordersStack().length===0 ? 'active' : ''"
     >
       <img src="/from-bootstrap/house-door.svg" alt="" class="btn-img"/>
     </div>
-    <div class="btn col-auto mr-2 mt-2 mb-2"
+    <div class="btn col-auto mt-2 mb-2 me-2"
          title="Back"
          (click)="bordersStack().length > 0 ? back() : $event.stopPropagation()"
          [ngClass]="bordersStack().length > 0 ? '' : 'disabled'"
     >
       <img src="/from-bootstrap/arrow-left.svg" alt="" class="btn-img"/>
     </div>
-    <div class="btn col-auto mr-2 mt-2 mb-2"
+    <div class="btn col-auto mt-2 mb-2 me-2"
          (click)="isLoading() ? $event.stopPropagation() : reload()"
          [ngClass]="isLoading() ? 'active' : ''"
          title="Reload"
