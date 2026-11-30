@@ -156,7 +156,7 @@ export class TipTranslationComponent implements OnInit, OnDestroy {
 
   getBorderForTipCell(tip: TipForTranslation, lang: LanguageListItem) {
     if (!(lang.lang_key in tip.modified_by_users)) {
-      return '#ffffff'
+      return this.getColorForTipCell(tip, lang);
     }
 
     const tipModificationInfo = tip.modified_by_users[lang.lang_key];
