@@ -4,10 +4,11 @@ import {Service} from '@angular/core';
 export class HashColorService {
 
   private readonly COLORS_20 = [
-    '#e57373', '#f06292', '#ba68c8', '#9575cd', '#7986cb',
-    '#64b5f6', '#4fc3f7', '#4dd0e1', '#4db6ac', '#81c784',
-    '#aed581', '#dce775', '#fff176', '#ffd54f', '#ffb74d',
-    '#ff8a65', '#a1887f', '#90a4ae', '#78909c', '#b0bec5'
+    '#8af424', '#8d50c6', '#ba68c8', '#9575cd',
+    '#7986cb', '#126a16', '#ffb74d', '#b0bec5',
+    '#64b5f6', '#4fc3f7', '#4dd0e1', '#4db6ac',
+    '#aed581', '#dce775', '#fff176', '#ffd54f',
+    '#4a6a2f', '#a1887f', '#90a4ae', '#78909c',
   ];
 
   stringToColor(value: string): string {
