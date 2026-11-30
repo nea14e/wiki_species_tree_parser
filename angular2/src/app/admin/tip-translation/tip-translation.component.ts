@@ -10,26 +10,28 @@ import {Subscription} from 'rxjs';
 import {ToastrService} from 'ngx-toastr';
 import {ProdDbWarningComponent} from '../prod-db-warning/prod-db-warning.component';
 import {NgClass} from '@angular/common';
-import {HashColorService} from '../../common/hash-color.service';
+import {TipTranslationLogicHelper} from './tip-translation-logic-helper';
+import {TipTranslationTooltipDirective} from './tip-translation-tooltip-directive';
 
 @Component({
   selector: 'app-tip-translation',
   imports: [
     ProdDbWarningComponent,
-    NgClass
+    NgClass,
+    TipTranslationTooltipDirective
   ],
   templateUrl: './tip-translation.component.html',
   styleUrl: './tip-translation.component.css',
 })
 export class TipTranslationComponent implements OnInit, OnDestroy {
 
-  readonly SHORT_TIP_TEXT_LENGTH = 160;
 
   isTestDb = signal(false);
   tips = signal<TipForTranslation[]>([]);
   isLoading = signal(false);
 
   rootData = inject(RootDataKeeperService);
+  logicHelper = inject(TipTranslationLogicHelper);
   private _networkService = inject(NetworkTipTranslationService);
   private _changeDetectorRef = inject(ChangeDetectorRef);
   private _activatedRoute = inject(ActivatedRoute);
@@ -37,7 +39,6 @@ export class TipTranslationComponent implements OnInit, OnDestroy {
   private _router = inject(Router);
   private _toastService = inject(ToastrService);
   private _dialog = inject(MatDialog);
-  private _hashColorService = inject(HashColorService);
 
   ngOnInit() {
     this.reload();
@@ -94,40 +95,6 @@ export class TipTranslationComponent implements OnInit, OnDestroy {
     );
   }
 
-  getShortTipText(tip: TipForTranslation) {
-    const langKey = this.rootData.selectedLanguageKey1();
-    const text = tip.tip_on_languages[langKey];
-    if (!!text) {
-      return text!.substring(0, this.SHORT_TIP_TEXT_LENGTH) +
-        (text.length > this.SHORT_TIP_TEXT_LENGTH ? "..." : "");
-    }
-    return "-";
-  }
-
-  getShortTipTranslatedText(tip: TipForTranslation, lang: LanguageListItem) {
-    const text = tip.tip_on_languages[lang.lang_key];
-    if (!!text) {
-      return text!.substring(0, this.SHORT_TIP_TEXT_LENGTH) +
-        (text.length > this.SHORT_TIP_TEXT_LENGTH ? "..." : "");
-    }
-    return "-";
-  }
-
-  getLanguageFillingStatus(tip: TipForTranslation, lang: LanguageListItem) {
-    let result;
-    if (lang.lang_key in tip.tip_on_languages && !!tip.tip_on_languages[lang.lang_key]) {
-      result = "V";
-    } else {
-      result = "X";
-    }
-
-    if (!this.rootData.canTranslateTipToLanguage(lang.lang_key)) {
-      result = "[" + result + "]";
-    }
-
-    return result;
-  }
-
   onTipTranslationClick(tip: TipForTranslation, lang: LanguageListItem) {
     const matDialogRef = this._dialog.open(EditTipTranslationComponent, {
       panelClass: 'customized-panel-dialog'
@@ -136,33 +103,6 @@ export class TipTranslationComponent implements OnInit, OnDestroy {
       tip.tip_on_languages = savedTip.tip_on_languages;
       this._changeDetectorRef.markForCheck();
     });
-  }
-
-  getColorForTipCell(tip: TipForTranslation, lang: LanguageListItem) {
-    if (!this.rootData.canTranslateTipToLanguage(lang.lang_key)) {
-      if (!!tip.tip_on_languages[lang.lang_key]) {
-        return '#9eb89e';
-      } else {
-        return '#d2afaf';
-      }
-    }
-
-    if (!!tip.tip_on_languages[lang.lang_key]) {
-      return '#a6dca6';
-    } else {
-      return '#f57c7c';
-    }
-  }
-
-  getBorderForTipCell(tip: TipForTranslation, lang: LanguageListItem) {
-    if (!(lang.lang_key in tip.modified_by_users)) {
-      return this.getColorForTipCell(tip, lang);
-    }
-
-    const tipModificationInfo = tip.modified_by_users[lang.lang_key];
-    const color = this._hashColorService.stringToColor(tipModificationInfo.user_name);
-    console.log('string:', tipModificationInfo.user_name, 'color:', color);
-    return color;
   }
 
   onAttachToTreeClick(tip: TipForTranslation) {

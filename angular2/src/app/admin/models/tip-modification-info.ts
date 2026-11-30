@@ -1,4 +1,4 @@
 export interface TipModificationInfo {
   user_name: string;
-  last_modified: Date;
+  last_modified: string;
 }

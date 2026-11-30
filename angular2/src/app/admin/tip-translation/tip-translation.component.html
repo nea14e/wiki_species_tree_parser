@@ -99,17 +99,20 @@
           </td>
           <td>
             <div class="col-auto mr-auto d-flex">
-              {{ getShortTipText(tip) }}
+              {{ logicHelper.getShortTipText(tip) }}
             </div>
           </td>
           @for (lang of rootData.languagesList(); track lang.lang_key) {
             <td (click)="onTipTranslationClick(tip, lang)"
                 [class]="rootData.canTranslateTipToLanguage(lang.lang_key) ? 'cursor-pointer' : 'cursor-not-allowed'"
-                [title]="getShortTipTranslatedText(tip, lang)"
-                [style.background]="getColorForTipCell(tip, lang)"
-                [style.border-color]="getBorderForTipCell(tip, lang)"
-                class="border-colored-td">
-              {{ getLanguageFillingStatus(tip, lang) }}
+                [style.background]="logicHelper.getColorForLanguage(tip, lang)"
+                [style.border-color]="logicHelper.getColorForLanguageAuthor(tip, lang)"
+                class="border-colored-td"
+                app-tip-translation-tooltip
+                [app-tip-translation-tooltip-tip]="tip"
+                [app-tip-translation-tooltip-lang]="lang"
+                tooltip-placement="left">
+              {{ logicHelper.getLanguageFillingStatus(tip, lang) }}
             </td>
           }
           @if (rootData.canManageTips()) {
