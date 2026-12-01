@@ -1,27 +1,31 @@
-import {inject, Service, signal} from '@angular/core';
-import {CookieService} from 'ngx-cookie';
+import {Service, signal} from '@angular/core';
 import {FavoritesItem} from '../models/favorites-item';
 import {Item} from '../models/item';
 import {Level} from '../models/level';
+import {ItemizedCookieService} from './itemized-cookie.service';
 
 @Service()
-export class FavoritesService {
+export class FavoritesService extends ItemizedCookieService<FavoritesItem> {
 
   private readonly favoritesCookieKey = 'favoriteItems';
-  private _cookieService = inject(CookieService);
   private _hasCookiePrivate = false;
   private _items = signal<FavoritesItem[]>([]);
   items = this._items.asReadonly();
   isFavoritesOpen = signal(false);
 
   constructor() {
-    this.loadData();
+    super();
+    this._loadFavorites();
   }
 
-  private loadData(): void {
-    const favorites = this._cookieService.getObject(this.favoritesCookieKey);
-    this._items.set(favorites as FavoritesItem[] ?? []);
-    this._hasCookiePrivate = !!favorites;
+  protected override _getCookieKey() {
+    return "favoriteItems";
+  }
+
+  private _loadFavorites(): void {
+    const items = this._loadItems();
+    this._items.set(items);
+    this._hasCookiePrivate = !!items;
   }
 
   hasCookie(): boolean {
@@ -39,9 +43,11 @@ export class FavoritesService {
       title_latin: item.title_latin,
       image_url: item.image_url,
       leaves_count: item.leaves_count
-    } as FavoritesItem)
-    this._items.set(itemsClone)
-    this._cookieService.putObject(this.favoritesCookieKey, itemsClone, {expires: '2999-12-31'});
+    } as FavoritesItem);
+
+    this._saveItems(itemsClone);
+
+    this._items.set(itemsClone);
     this._hasCookiePrivate = true;
     this.isFavoritesOpen.set(true);
   }
@@ -49,8 +55,10 @@ export class FavoritesService {
   deleteItem(idToDelete: number): void {
     let itemsClone = [...this._items()];
     itemsClone = itemsClone.filter(item => item.id !== idToDelete);
+
+    this._saveItems(itemsClone);
+
     this._items.set(itemsClone);
-    this._cookieService.putObject(this.favoritesCookieKey, itemsClone, {expires: '2999-12-31'});
   }
 
   isItemInFavorites(itemToCheck: Item): boolean {
