@@ -7,7 +7,6 @@ import {ItemizedCookieService} from './itemized-cookie.service';
 @Service()
 export class FavoritesService extends ItemizedCookieService<FavoritesItem> {
 
-  private readonly favoritesCookieKey = 'favoriteItems';
   private _hasCookiePrivate = false;
   private _items = signal<FavoritesItem[]>([]);
   items = this._items.asReadonly();
