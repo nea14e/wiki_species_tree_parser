@@ -20,7 +20,7 @@ from django.urls import path
 
 from species_tree_backend.views import get_languages_list, get_translations, \
         get_tree_siblings, get_tree_by_id_short, get_tree_default, \
-        search_by_words, get_tip_of_the_day, get_tip_of_the_day_by_id, check, \
+        search_by_words, get_tip_of_the_day, get_tip_of_the_day_by_id, \
         admin_try_login, \
         admin_get_tasks, admin_add_task, admin_edit_task, admin_delete_task, \
         admin_start_one_task, admin_stop_one_task, \
@@ -28,10 +28,8 @@ from species_tree_backend.views import get_languages_list, get_translations, \
         admin_get_all_tips_translations, admin_add_tip, admin_delete_tip, \
         admin_edit_tip_translation, admin_attach_tip_to_tree, admin_detach_tip_from_tree, admin_get_changed_tips, \
         admin_get_admin_users, admin_add_admin_user, admin_edit_admin_user, admin_delete_admin_user, \
-        admin_get_count_1, admin_get_count_2, admin_get_count_3, \
         startup_start_tasks
 
-from config import Config
 
 urlpatterns = [
     # path('admin/', admin.site.urls),  # Стандартная админ-панель Django - просто не нужна
@@ -43,8 +41,6 @@ urlpatterns = [
     path('api/search_by_words', search_by_words),
     path('api/get_tip_of_the_day', get_tip_of_the_day),
     path('api/get_tip_of_the_day_by_id/<int:_id>', get_tip_of_the_day_by_id),
-    path('check', check),
-    path('', check),
     # admin - общее
     path('api/admin_try_login', admin_try_login),
     # admin - задачи БД
@@ -69,9 +65,6 @@ urlpatterns = [
     path('api/admin_add_admin_user', admin_add_admin_user),
     path('api/admin_edit_admin_user', admin_edit_admin_user),
     path('api/admin_delete_admin_user', admin_delete_admin_user),
-    path(Config.BACKEND_ADMIN_PASSWORD + '/count_1', admin_get_count_1),
-    path(Config.BACKEND_ADMIN_PASSWORD + '/count_2', admin_get_count_2),
-    path(Config.BACKEND_ADMIN_PASSWORD + '/count_3', admin_get_count_3),
 ]
 
 startup_start_tasks()
