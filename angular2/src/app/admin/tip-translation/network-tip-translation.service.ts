@@ -25,12 +25,6 @@ export class NetworkTipTranslationService extends BaseNetworkAdminService {
     );
   }
 
-  public saveTip(tip: TipForTranslation, langKey: string, adminKey: string): Observable<AdminResponse> {
-    return this.pipeAdminQueries(
-      this.http.post<AdminResponse>(environment.BACKEND_API_URL + 'admin_edit_tip', {adminKey, langKey, data: tip})
-    );
-  }
-
   public deleteTip(id: number, adminKey: string): Observable<AdminResponse> {
     return this.pipeAdminQueries(
       this.http.post<AdminResponse>(environment.BACKEND_API_URL + 'admin_delete_tip', {adminKey, id})

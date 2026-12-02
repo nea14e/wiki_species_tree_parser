@@ -494,42 +494,6 @@ def admin_add_tip(request):
 
 
 @check_right_request_decorator([RIGHTS.EDIT_LANGUAGES_LIST, RIGHTS.EDIT_TIPS_LIST])
-def admin_edit_tip(request):
-    body = json.loads(request.body)
-
-    user_id = _get_admin_user_id_by_password_internal(request)
-
-    conn = connections["default"]
-    cur = conn.cursor()
-    cur.execute("""
-        WITH log_upd AS (
-            UPDATE public.changed_tips
-            SET admin_user_id = %(user_id)s,  -- only user last modified by, prev user is rewritten
-                read_by_user_ids = '[]'::jsonb  -- nobody read yet
-            WHERE tip_id = %(tip_id)s
-                AND lang_key IS NULL 
-            RETURNING 1
-        ), log_ins AS (
-            INSERT INTO public.changed_tips (tip_id, lang_key, admin_user_id, read_by_user_ids)
-            SELECT %(tip_id)s, NULL, %(user_id)s, '[]'::jsonb
-            WHERE NOT EXISTS(SELECT 1 FROM log_upd)
-        )
-        UPDATE public.tips_of_the_day
-        SET tip_on_languages = %(tip_on_languages)s,
-            page_id = %(page_id)s 
-        WHERE id = %(tip_id)s
-    """, {
-        "tip_id": body["data"]["id"],
-        "adminKey": str(body["adminKey"]),
-        "user_id": user_id,
-        "page_id": body["data"]["page_id"],
-        "tip_on_languages": json.dumps(body["data"]["tip_on_languages"]),
-    }
-    )
-    return JsonResponse({"is_ok": True, "message": "Tip {id} edited successfully.".format(id=body["data"]["id"])})
-
-
-@check_right_request_decorator([RIGHTS.EDIT_LANGUAGES_LIST, RIGHTS.EDIT_TIPS_LIST])
 def admin_delete_tip(request):
     body = json.loads(request.body)
 
