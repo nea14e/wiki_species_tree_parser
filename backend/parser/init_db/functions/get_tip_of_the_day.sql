@@ -13,6 +13,7 @@ $$
     FROM public.tips_of_the_day t
       LEFT JOIN public.list list ON t.page_id = list.page_id
     WHERE t.tip_on_languages ? _language_key  -- get translated tips if exists
+        AND t.is_deleted = FALSE
     ORDER BY random()
     LIMIT 1
   ),
@@ -26,6 +27,7 @@ $$
       LEFT JOIN public.list list ON t.page_id = list.page_id
       LEFT JOIN translated_cte ON TRUE
     WHERE t.tip_on_languages ? 'en'
+      AND t.is_deleted = FALSE
       AND translated_cte.id IS NULL  -- else get any tips on English
     ORDER BY random()
     LIMIT 1
