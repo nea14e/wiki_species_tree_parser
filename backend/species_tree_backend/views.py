@@ -481,14 +481,39 @@ def admin_get_all_tips_translations(request):
 @check_right_request_decorator([RIGHTS.EDIT_LANGUAGES_LIST, RIGHTS.EDIT_TIPS_LIST])
 def admin_add_tip(request):
     body = json.loads(request.body)
-    tip_on_languages = json.dumps(body["data"]["tip_on_languages"])
+
+    tip_on_languages_json = json.dumps(body["data"]["tip_on_languages"])
+    user_id = _get_admin_user_id_by_password_internal(request)
+
     conn = connections["default"]
     cur = conn.cursor()
     cur.execute("""
-        INSERT INTO public.tips_of_the_day (tip_on_languages)
-        VALUES (%s)
-        RETURNING id;
-    """, (tip_on_languages,))
+        WITH ins AS (
+                INSERT INTO public.tips_of_the_day (tip_on_languages)
+                VALUES (%(tip_on_languages_json)s)
+                RETURNING id
+            ),
+            log_upd AS (
+                UPDATE public.changed_tips
+                SET admin_user_id = %(user_id)s,
+                    read_by_user_ids = '[]'::jsonb,  -- nobody read yet
+                    last_modified = CURRENT_TIMESTAMP
+                WHERE tip_id = (SELECT id FROM ins)
+                    AND lang_key IS NULL
+                RETURNING 1
+            ),
+            log_ins AS (
+                INSERT INTO public.changed_tips (tip_id, lang_key, admin_user_id, read_by_user_ids, last_modified)
+                SELECT id, NULL, %(user_id)s, '[]'::jsonb, CURRENT_TIMESTAMP
+                FROM ins
+                WHERE NOT EXISTS (SELECT 1 FROM log_upd)
+            )
+        SELECT id
+        FROM ins;
+    """, {
+        "tip_on_languages_json": tip_on_languages_json,
+        "user_id": user_id,
+    })
     tip_id = int(cur.fetchone()[0])
     return JsonResponse({"is_ok": True, "message": "Tip {id} added successfully.".format(id=tip_id)})
 
