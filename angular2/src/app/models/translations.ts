@@ -57,6 +57,8 @@ export interface Translations {
   admin_tips_list: string;
   admin_create_tip: string;
   admin_edit_tip: string;
+  admin_mark_tip_changes_as_read: string;
+  admin_count_of_changes: string;
   attach_to_tree: string;
   attach_to_fact: string;
   detach_from_tree: string;

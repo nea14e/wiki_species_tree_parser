@@ -169,4 +169,27 @@ export class TipTranslationComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this._activatedRouteSubscription?.unsubscribe();
   }
+
+  onMarkChangesAsReadClick() {
+    const message = this.rootData.translationRoot()?.translations.admin_mark_tip_changes_as_read;
+    if (!confirm(message + "?")) {
+      return;
+    }
+
+    const adminKey = this.rootData.adminPassword;
+    if (!adminKey) {
+      return;
+    }
+
+    this._networkService.markChangesAsRead(adminKey)
+      .subscribe({
+        next: _ => {
+          this._toastService.success(message);
+          this.reload();
+        },
+        error: error => {
+          this._toastService.error(error);
+        }
+      })
+  }
 }

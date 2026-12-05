@@ -55,4 +55,10 @@ export class NetworkTipTranslationService extends BaseNetworkAdminService {
     );
   }
 
+  public markChangesAsRead(adminKey: string): Observable<AdminResponse> {
+    return this.pipeAdminQueries(
+      this.http.post<AdminResponse>(environment.BACKEND_API_URL + 'admin_mark_tip_changes_as_read', {adminKey})
+    );
+  }
+
 }

@@ -2,26 +2,38 @@
 <h3>{{ rootData.translationRoot()?.translations?.admin_tips_list }}</h3>
 
 <div class="row mb-2 mt-2">
-  @if (rootData.canManageTips()) {
-    <div class="btn ms-2 col-auto me-2"
-         (click)="onCreateClick()"
-         [title]="rootData.translationRoot()?.translations?.create">
-      <img src="/from-bootstrap/plus.svg" class="btn-img" alt=""/>
-    </div>
-  }
+  <div class="d-flex justify-content-between">
+    <div class="d-flex">
+      @if (rootData.canManageTips()) {
+        <div class="btn ms-2 col-auto me-2"
+             (click)="onCreateClick()"
+             [title]="rootData.translationRoot()?.translations?.create">
+          <img src="/from-bootstrap/plus.svg" class="btn-img" alt=""/>
+        </div>
+      }
 
-  <div class="btn col-auto me-2"
-       (click)="isLoading() ? $event.stopPropagation() : reload()"
-       [ngClass]="isLoading() ? 'active' : ''"
-       title="Reload">
-    <img src="/from-bootstrap/arrow-clockwise.svg" alt="" class="btn-img"/>
+      <div class="btn col-auto me-2"
+           (click)="isLoading() ? $event.stopPropagation() : reload()"
+           [ngClass]="isLoading() ? 'active' : ''"
+           title="Reload">
+        <img src="/from-bootstrap/arrow-clockwise.svg" alt="" class="btn-img"/>
+      </div>
+
+      @if (!!isLoading()) {
+        <div class="col-auto loading-text">
+          Loading...
+        </div>
+      }
+    </div>
+    <div class="d-flex">
+      <div class="btn ms-2 col-auto me-2"
+           (click)="onMarkChangesAsReadClick()"
+           [title]="rootData.translationRoot()?.translations?.admin_mark_tip_changes_as_read">
+        <img src="/from-bootstrap/eye.svg" class="btn-img" alt=""/>
+        {{ rootData.translationRoot()?.translations?.admin_mark_tip_changes_as_read }}
+      </div>
+    </div>
   </div>
-
-  @if (!!isLoading()) {
-    <div class="col-auto loading-text">
-      Loading...
-    </div>
-  }
 </div>
 
 <app-prod-db-warning [isTestDb]="isTestDb()"/>

@@ -665,42 +665,22 @@ def admin_detach_tip_from_tree(request):
                         .format(tipId=body["tipId"])})
 
 
-# Проверка прав внутри, т.к. заранее неизвестно, какие права проверять (язык может быть разным)
-def admin_get_changed_tips(request):
-    body = json.loads(request.body)
-
-    rights = [
-        RIGHTS.EDIT_LANGUAGES_LIST,
-        RIGHTS.EDIT_TIPS_LIST,
-        body["langKey"]
-    ]
-    rights_error = _check_right_request(request, rights)
-    if rights_error is not None:
-        return rights_error
-
+# no rights required
+def admin_mark_tip_changes_as_read(request):
     user_id = _get_admin_user_id_by_password_internal(request)
 
-    body = json.loads(request.body)
     conn = connections["default"]
     cur = conn.cursor()
     cur.execute("""
-        WITH read_before_edit AS (
-          SELECT coalesce(json_agg(t), '[]'::json)
-          FROM public.changed_tips t
-          WHERE %(user_id)s::text::jsonb NOT IN (SELECT el FROM jsonb_array_elements(t.read_by_user_ids) el)
-            AND t.admin_user_id IS DISTINCT FROM %(user_id)s
-        ), upd_log AS (
-          UPDATE public.changed_tips
-          SET read_by_user_ids = read_by_user_ids || jsonb_build_array(%(user_id)s)
-          WHERE %(user_id)s::text::jsonb NOT IN (SELECT el FROM jsonb_array_elements(read_by_user_ids) el)
-            AND admin_user_id IS DISTINCT FROM %(user_id)s
-        )
-        SELECT *
-        FROM read_before_edit;
+        UPDATE public.changed_tips
+        SET read_by_user_ids = read_by_user_ids || jsonb_build_array(%(user_id)s)
+        WHERE NOT EXISTS(SELECT 1 
+                         FROM jsonb_array_elements(read_by_user_ids) item(val)
+                         WHERE item.val::int IS NOT DISTINCT FROM %(user_id)s);
     """, {
         "user_id": user_id,
     })
-    return JsonResponse({"is_ok": True, "message": "Tip {id} deleted successfully.".format(id=body["id"])})
+    return JsonResponse({"is_ok": True, "message": "Tips marked as read successfully."})
 
 
 # ====================================
