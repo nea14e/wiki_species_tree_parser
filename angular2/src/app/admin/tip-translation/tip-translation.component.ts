@@ -101,6 +101,16 @@ export class TipTranslationComponent implements OnInit, OnDestroy {
     });
     matDialogRef.componentInstance.setCallerData(tip, lang.lang_key, (savedTip) => {
       tip.tip_on_languages = savedTip.tip_on_languages;
+
+      const adminLoginInfo = this.rootData.adminLoginInfo();
+      if (!!adminLoginInfo) {
+        tip.modified_by_users[lang.lang_key] = {
+          user_id: adminLoginInfo.user_id,
+          user_name: adminLoginInfo.description,
+          last_modified: (new Date()).toISOString()
+        } as TipModificationInfo;
+      }
+
       this._changeDetectorRef.markForCheck();
     });
   }

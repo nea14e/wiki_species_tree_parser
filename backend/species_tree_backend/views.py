@@ -227,7 +227,8 @@ def admin_try_login(request):
 
     if password == Config.BACKEND_ADMIN_PASSWORD:
         user = {
-            "description": "Super-admin",
+            "user_id": -1,
+            "description": "Super-Admin",
             "rights_list": [RIGHTS.SUPER_ADMIN]
         }
     else:
@@ -235,6 +236,7 @@ def admin_try_login(request):
         cur = conn.cursor()
         cur.execute("""
             SELECT json_build_object(
+                       'user_id', id,
                        'description', description,
                        'rights_list', rights_list,
                        'is_blocked', is_blocked

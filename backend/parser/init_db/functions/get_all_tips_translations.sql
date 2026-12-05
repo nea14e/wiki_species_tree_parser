@@ -25,7 +25,8 @@ FROM (
               r.titles_by_languages ->> _language_key            AS rank_by_language,
               (SELECT COALESCE(
                               JSONB_OBJECT_AGG(
-                                      COALESCE(ch.lang_key, 'null'), JSONB_BUILD_OBJECT(
+                                      COALESCE(ch.lang_key, 'EntireTip'), JSONB_BUILD_OBJECT(
+                                                                          'user_id', COALESCE(au.id, -1),
                                                                           'user_name', COALESCE(au.description, 'Super-Admin'),
                                                                           'last_modified', ch.last_modified
                                                                      )
