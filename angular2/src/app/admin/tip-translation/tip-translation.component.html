@@ -68,7 +68,9 @@
     <tbody>
       @for (tip of tips(); track tip) {
         <tr>
-          <td>
+          <td class="border-colored-td"
+              [style.background-color]="logicHelper.getColorForEntireTip(tip)"
+              [style.border-color]="logicHelper.getColorForEntireTipAuthor(tip)">
             <div class="d-flex justify-content-start me-small">
               <div class="plain-list-item-img-container">
                 @if (!!tip.image_url) {
@@ -86,66 +88,82 @@
               </div>
             </div>
           </td>
-          <td>
-            <div class="d-flex">
-              <div class="btn col-auto me-small"
-                   [title]="rootData.translationRoot()?.translations?.show_in_tree"
-                   (click)="!!tip.species_id ? onShowInTreeClick(tip) : $event.stopPropagation()"
-                   [class.disabled]="!tip.species_id">
-                <img src="/from-bootstrap/eye.svg"
-                     class="btn-img"
-                     alt=""/>
-              </div>
-
-              @if (rootData.canManageTips()) {
+          <td class="border-colored-td"
+              [style.background-color]="logicHelper.getColorForEntireTip(tip)"
+              [style.border-color]="logicHelper.getColorForEntireTipAuthor(tip)">
+            @if (!tip.is_deleted) {
+              <div class="d-flex">
                 <div class="btn col-auto me-small"
-                     [title]="rootData.translationRoot()?.translations?.attach_to_tree"
-                     (click)="onAttachToTreeClick(tip)">
-                  <img src="/from-bootstrap/diagram-3.svg"
-                       class="btn-img"
-                       alt=""/>
-                </div>
-              }
-
-              @if (rootData.canManageTips()) {
-                <div class="btn col-auto me-small"
-                     [title]="rootData.translationRoot()?.translations?.detach_from_tree"
-                     (click)="!!tip.species_id ? onDetachFromTreeClick(tip) : $event.stopPropagation()"
+                     [title]="rootData.translationRoot()?.translations?.show_in_tree"
+                     (click)="!!tip.species_id ? onShowInTreeClick(tip) : $event.stopPropagation()"
                      [class.disabled]="!tip.species_id">
-                  <img src="/from-bootstrap/x.svg"
+                  <img src="/from-bootstrap/eye.svg"
                        class="btn-img"
                        alt=""/>
                 </div>
-              }
-            </div>
+
+                @if (rootData.canManageTips()) {
+                  <div class="btn col-auto me-small"
+                       [title]="rootData.translationRoot()?.translations?.attach_to_tree"
+                       (click)="onAttachToTreeClick(tip)">
+                    <img src="/from-bootstrap/diagram-3.svg"
+                         class="btn-img"
+                         alt=""/>
+                  </div>
+                }
+
+                @if (rootData.canManageTips()) {
+                  <div class="btn col-auto me-small"
+                       [title]="rootData.translationRoot()?.translations?.detach_from_tree"
+                       (click)="!!tip.species_id ? onDetachFromTreeClick(tip) : $event.stopPropagation()"
+                       [class.disabled]="!tip.species_id">
+                    <img src="/from-bootstrap/x.svg"
+                         class="btn-img"
+                         alt=""/>
+                  </div>
+                }
+              </div>
+            }
           </td>
           <td>
             <div class="col-auto mr-auto d-flex">
               {{ logicHelper.getShortTipText(tip) }}
             </div>
           </td>
-          @for (lang of rootData.languagesList(); track lang.lang_key) {
-            <td (click)="onTipTranslationClick(tip, lang)"
-                [class]="rootData.canTranslateTipToLanguage(lang.lang_key) ? 'cursor-pointer' : 'cursor-not-allowed'"
-                [style.background]="logicHelper.getColorForLanguage(tip, lang.lang_key)"
-                [style.border-color]="logicHelper.getColorForLanguageAuthor(tip, lang.lang_key)"
-                class="border-colored-td"
-                app-tip-translation-tooltip
-                [app-tip-translation-tooltip-tip]="tip"
-                [app-tip-translation-tooltip-lang]="lang"
-                tooltip-placement="left">
-              {{ logicHelper.getLanguageFillingStatus(tip, lang.lang_key) }}
-            </td>
+          @if (!tip.is_deleted) {
+            @for (lang of rootData.languagesList(); track lang.lang_key) {
+              <td (click)="onTipTranslationClick(tip, lang)"
+                  [class]="rootData.canTranslateTipToLanguage(lang.lang_key) ? 'cursor-pointer' : 'cursor-not-allowed'"
+                  [style.background]="logicHelper.getColorForLanguage(tip, lang.lang_key)"
+                  [style.border-color]="logicHelper.getColorForLanguageAuthor(tip, lang.lang_key)"
+                  class="border-colored-td"
+                  app-tip-translation-tooltip
+                  [app-tip-translation-tooltip-tip]="tip"
+                  [app-tip-translation-tooltip-lang]="lang"
+                  tooltip-placement="left">
+                {{ logicHelper.getLanguageFillingStatus(tip, lang.lang_key) }}
+              </td>
+            }
+          } @else {
+            @for (lang of rootData.languagesList(); track lang.lang_key) {
+              <td>-</td>
+            }
           }
           @if (rootData.canManageTips()) {
             <td>
-              <div class="btn col-auto me-small"
-                   [title]="rootData.translationRoot()?.translations?.delete"
-                   (click)="onDeleteClick(tip)">
-                <img src="/from-bootstrap/trash.svg"
+              @if (!tip.is_deleted) {
+                <div class="btn col-auto me-small"
+                     [title]="rootData.translationRoot()?.translations?.delete"
+                     (click)="onDeleteClick(tip)">
+                  <img src="/from-bootstrap/trash.svg"
+                       class="btn-img"
+                       alt=""/>
+                </div>
+              } @else {
+                <img src="/from-bootstrap/trash-fill-gray.svg"
                      class="btn-img"
                      alt=""/>
-              </div>
+              }
             </td>
           }
         </tr>

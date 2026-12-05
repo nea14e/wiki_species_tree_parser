@@ -64,4 +64,29 @@ export class TipTranslationLogicHelper {
     const tipModificationInfo = tip.modified_by_users[langKey];
     return this._hashColorService.stringToColor(tipModificationInfo.user_name);
   }
+
+  getColorForEntireTip(tip: TipForTranslation) {
+    if (!this._rootData.canManageTips()) {
+      if (tip.is_deleted === false) {
+        return '#9eb89e';
+      } else {
+        return '#bcbbbb';
+      }
+    }
+
+    if (tip.is_deleted === false) {
+      return '#a6dca6';
+    } else {
+      return '#737272';
+    }
+  }
+
+  getColorForEntireTipAuthor(tip: TipForTranslation) {
+    if (!('EntireTip' in tip.modified_by_users)) {
+      return this.getColorForEntireTip(tip);
+    }
+
+    const tipModificationInfo = tip.modified_by_users['EntireTip'];
+    return this._hashColorService.stringToColor(tipModificationInfo.user_name);
+  }
 }

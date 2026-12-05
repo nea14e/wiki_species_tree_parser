@@ -15,4 +15,5 @@ export interface TipForTranslation {
   rank_by_admin: string;
   rank_by_language: string;
   modified_by_users: TipModificationDictionary;
+  is_deleted: boolean;
 }
