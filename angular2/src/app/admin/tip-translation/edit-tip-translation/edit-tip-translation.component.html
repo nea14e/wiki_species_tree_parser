@@ -30,6 +30,7 @@
               }
             </select>
           </div>
+          <br/>
           <div class="row">
             @if (!!tip().image_url) {
               <div class="col-auto mb-2">
@@ -59,6 +60,17 @@
             }
           </select>
         </div>
+        @if (!!tip()) {
+          <span class="text-img" [style.background-color]="logicHelper.getColorForLanguageAuthor(tip(), langKey2())">
+          {{
+              !!tip().modified_by_users[langKey2()]
+                ? tip().modified_by_users[langKey2()]?.user_name + " - " + tip().modified_by_users[langKey2()]?.last_modified
+                : "---"
+            }}
+        </span>
+        } @else {
+          ---
+        }
         <div class="row">
           @if (!!tip().image_url) {
             <div class="col-auto mb-2">
@@ -66,11 +78,11 @@
             </div>
           }
           <div class="col-auto d-flex mb-2">
-          <textarea [(ngModel)]="tip().tip_on_languages[langKey2()]"
-                    (keyup)="autoGrowTextArea($event)"
-                    class="resize-horizontal not-too-small-textarea"
-                    [disabled]="!rootData.canTranslateTipToLanguage(langKey2())">
-          </textarea>
+            <textarea [(ngModel)]="tip().tip_on_languages[langKey2()]"
+                      (keyup)="autoGrowTextArea($event)"
+                      class="resize-horizontal not-too-small-textarea"
+                      [disabled]="!rootData.canTranslateTipToLanguage(langKey2())">
+            </textarea>
           </div>
         </div>
       </div>

@@ -82,7 +82,7 @@ export class TipTranslationTooltipDirective extends TooltipDirective {
       const sign = this.renderer.createElement("td");
       this.renderer.addClass(sign, "fit-content");
       const signSpan = this.renderer.createElement("span");
-      const color = this._logicHelper.getColorForLanguage(this.tip!, this.lang!);
+      const color = this._logicHelper.getColorForLanguage(this.tip!, this.lang!.lang_key);
       this.renderer.setStyle(signSpan, "background", color);
       this.renderer.addClass(signSpan, "text-img");
       {
@@ -143,7 +143,7 @@ export class TipTranslationTooltipDirective extends TooltipDirective {
       const sign = this.renderer.createElement("td");
       this.renderer.addClass(sign, "fit-content");
       const signSpan = this.renderer.createElement("span");
-      const color = this._logicHelper.getColorForLanguageAuthor(this.tip!, this.lang!);
+      const color = this._logicHelper.getColorForLanguageAuthor(this.tip!, this.lang!.lang_key);
       this.renderer.setStyle(signSpan, "background", color);
       this.renderer.addClass(signSpan, "text-img");
       {
@@ -172,7 +172,7 @@ export class TipTranslationTooltipDirective extends TooltipDirective {
     this.renderer.setStyle(shortContentEl, "text-align", "left");
     this.renderer.setStyle(shortContentEl, "max-width", "20rem");
     {
-      const value = this._logicHelper.getShortTipTranslatedText(this.tip!, this.lang!);
+      const value = this._logicHelper.getShortTipTranslatedText(this.tip!, this.lang!.lang_key);
       const textEl = this.renderer.createText(value);
       this.renderer.appendChild(shortContentEl, textEl)
     }

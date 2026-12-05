@@ -12,6 +12,9 @@ import {ProdDbWarningComponent} from '../prod-db-warning/prod-db-warning.compone
 import {NgClass} from '@angular/common';
 import {TipTranslationLogicHelper} from './tip-translation-logic-helper';
 import {TipTranslationTooltipDirective} from './tip-translation-tooltip-directive';
+import {TipModificationInfo} from '../models/tip-modification-info';
+import {AdminUserInfo} from '../models/admin-user-info';
+import {HashColorService} from '../../common/hash-color.service';
 
 @Component({
   selector: 'app-tip-translation',
@@ -27,11 +30,13 @@ export class TipTranslationComponent implements OnInit, OnDestroy {
 
 
   isTestDb = signal(false);
+  userInfos = signal<AdminUserInfo[]>([]);
   tips = signal<TipForTranslation[]>([]);
   isLoading = signal(false);
 
   rootData = inject(RootDataKeeperService);
   logicHelper = inject(TipTranslationLogicHelper);
+  private _hashColorService = inject(HashColorService);
   private _networkService = inject(NetworkTipTranslationService);
   private _changeDetectorRef = inject(ChangeDetectorRef);
   private _activatedRoute = inject(ActivatedRoute);
@@ -78,12 +83,35 @@ export class TipTranslationComponent implements OnInit, OnDestroy {
           this.isTestDb.set(result.is_test_db);
           this.tips.set(result.items);
           this.isLoading.set(false);
+          this._updateUserInfos();
         },
         error: error => {
           this._toastService.error(error);
           this.isLoading.set(false);
         }
       });
+  }
+
+  private _updateUserInfos() {
+    const userNamesList = this.tips().flatMap(
+      tip => Object.keys(tip.modified_by_users)
+        .map(key => tip.modified_by_users[key].user_name)
+    );
+    const distinctUserNames = [...new Set(userNamesList)];
+    const userInfos = distinctUserNames.map(userName => {
+      return {
+        description: userName,
+        color: this._hashColorService.stringToColor(userName),
+        count: this.tips().reduce(
+          (sum, tip) => Object.keys(tip.modified_by_users)
+            .filter(key => tip.modified_by_users[key].user_name === userName)
+            .length + sum
+          , 0
+        )
+      } as AdminUserInfo;
+    })
+      .sort((a, b) => a.description < b.description ? 1 : -1);
+    this.userInfos.set(userInfos);
   }
 
   onShowInTreeClick(tip: TipForTranslation) {
@@ -149,7 +177,8 @@ export class TipTranslationComponent implements OnInit, OnDestroy {
       panelClass: 'customized-panel-dialog'
     });
     const tip = {
-      tip_on_languages: {}
+      tip_on_languages: {},
+      modified_by_users: {}
     } as TipForTranslation;
     const langKey = this.rootData.selectedLanguageKey1();
     matDialogRef.componentInstance.setCallerData(tip, langKey, (savedTip) => {

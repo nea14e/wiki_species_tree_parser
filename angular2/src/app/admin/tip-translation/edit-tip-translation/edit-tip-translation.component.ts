@@ -6,6 +6,7 @@ import {NetworkTipTranslationService} from '../network-tip-translation.service';
 import {ToastrService} from 'ngx-toastr';
 import {FormsModule} from '@angular/forms';
 import {firstValueFrom, tap} from 'rxjs';
+import {TipTranslationLogicHelper} from '../tip-translation-logic-helper';
 
 @Component({
   selector: 'app-edit-tip-translation',
@@ -29,6 +30,7 @@ export class EditTipTranslationComponent implements OnInit {
   private _onSavedCallback!: (savedTip: TipForTranslation) => void;
 
   rootData = inject(RootDataKeeperService);
+  logicHelper = inject(TipTranslationLogicHelper);
   private _networkService = inject(NetworkTipTranslationService);
   private _dialogRef = inject(MatDialogRef<EditTipTranslationComponent>);
   private _toastService = inject(ToastrService);

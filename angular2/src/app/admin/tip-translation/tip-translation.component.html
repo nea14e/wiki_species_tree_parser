@@ -1,6 +1,8 @@
 <div class="row router-hr"></div>
 <h3>{{ rootData.translationRoot()?.translations?.admin_tips_list }}</h3>
 
+<app-prod-db-warning [isTestDb]="isTestDb()"/>
+
 <div class="row mb-2 mt-2">
   <div class="d-flex justify-content-between">
     <div class="d-flex">
@@ -36,7 +38,15 @@
   </div>
 </div>
 
-<app-prod-db-warning [isTestDb]="isTestDb()"/>
+<div class="d-flex mb-2 mt-2">
+  @for (userInfo of userInfos(); track userInfo.description) {
+    <span class="text-img me-small"
+          [style.background-color]="userInfo.color"
+          [title]="rootData.translationRoot()?.translations?.admin_count_of_changes">
+      <b>{{ userInfo.description }}</b>&nbsp;<i>{{ userInfo.count }}</i>
+    </span>
+  }
+</div>
 
 <div class="row ml-0 mr-0">
   <table class="table table-bordered container-fluid table-with-colored-borders">
@@ -117,14 +127,14 @@
           @for (lang of rootData.languagesList(); track lang.lang_key) {
             <td (click)="onTipTranslationClick(tip, lang)"
                 [class]="rootData.canTranslateTipToLanguage(lang.lang_key) ? 'cursor-pointer' : 'cursor-not-allowed'"
-                [style.background]="logicHelper.getColorForLanguage(tip, lang)"
-                [style.border-color]="logicHelper.getColorForLanguageAuthor(tip, lang)"
+                [style.background]="logicHelper.getColorForLanguage(tip, lang.lang_key)"
+                [style.border-color]="logicHelper.getColorForLanguageAuthor(tip, lang.lang_key)"
                 class="border-colored-td"
                 app-tip-translation-tooltip
                 [app-tip-translation-tooltip-tip]="tip"
                 [app-tip-translation-tooltip-lang]="lang"
                 tooltip-placement="left">
-              {{ logicHelper.getLanguageFillingStatus(tip, lang) }}
+              {{ logicHelper.getLanguageFillingStatus(tip, lang.lang_key) }}
             </td>
           }
           @if (rootData.canManageTips()) {

@@ -1,5 +1,4 @@
 import {TipForTranslation} from '../models/tip-for-translation';
-import {LanguageListItem} from '../../models/language-list-item';
 import {inject, Service} from '@angular/core';
 import {RootDataKeeperService} from '../../common/root-data-keeper.service';
 import {HashColorService} from '../../common/hash-color.service';
@@ -14,6 +13,10 @@ export class TipTranslationLogicHelper {
 
   getShortTipText(tip: TipForTranslation) {
     const langKey = this._rootData.selectedLanguageKey1();
+    return this.getShortTipTranslatedText(tip, langKey);
+  }
+
+  getShortTipTranslatedText(tip: TipForTranslation, langKey: string) {
     const text = tip.tip_on_languages[langKey];
     if (!!text) {
       return text!.substring(0, this.SHORT_TIP_TEXT_LENGTH) +
@@ -22,52 +25,43 @@ export class TipTranslationLogicHelper {
     return "-";
   }
 
-  getShortTipTranslatedText(tip: TipForTranslation, lang: LanguageListItem) {
-    const text = tip.tip_on_languages[lang.lang_key];
-    if (!!text) {
-      return text!.substring(0, this.SHORT_TIP_TEXT_LENGTH) +
-        (text.length > this.SHORT_TIP_TEXT_LENGTH ? "..." : "");
-    }
-    return "-";
-  }
-
-  getLanguageFillingStatus(tip: TipForTranslation, lang: LanguageListItem) {
+  getLanguageFillingStatus(tip: TipForTranslation, langKey: string) {
     let result;
-    if (lang.lang_key in tip.tip_on_languages && !!tip.tip_on_languages[lang.lang_key]) {
+    if (langKey in tip.tip_on_languages && !!tip.tip_on_languages[langKey]) {
       result = "V";
     } else {
       result = "X";
     }
 
-    if (!this._rootData.canTranslateTipToLanguage(lang.lang_key)) {
+    if (!this._rootData.canTranslateTipToLanguage(langKey)) {
       result = "[" + result + "]";
     }
 
     return result;
   }
 
-  getColorForLanguage(tip: TipForTranslation, lang: LanguageListItem) {
-    if (!this._rootData.canTranslateTipToLanguage(lang.lang_key)) {
-      if (!!tip.tip_on_languages[lang.lang_key]) {
+  getColorForLanguage(tip: TipForTranslation, langKey: string) {
+    if (!this._rootData.canTranslateTipToLanguage(langKey)) {
+      if (!!tip.tip_on_languages[langKey]) {
         return '#9eb89e';
       } else {
         return '#d2afaf';
       }
     }
 
-    if (!!tip.tip_on_languages[lang.lang_key]) {
+    if (!!tip.tip_on_languages[langKey]) {
       return '#a6dca6';
     } else {
       return '#f57c7c';
     }
   }
 
-  getColorForLanguageAuthor(tip: TipForTranslation, lang: LanguageListItem) {
-    if (!(lang.lang_key in tip.modified_by_users)) {
-      return this.getColorForLanguage(tip, lang);
+  getColorForLanguageAuthor(tip: TipForTranslation, langKey: string) {
+    if (!(langKey in tip.modified_by_users)) {
+      return this.getColorForLanguage(tip, langKey);
     }
 
-    const tipModificationInfo = tip.modified_by_users[lang.lang_key];
+    const tipModificationInfo = tip.modified_by_users[langKey];
     return this._hashColorService.stringToColor(tipModificationInfo.user_name);
   }
 }
