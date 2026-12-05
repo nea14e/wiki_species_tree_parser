@@ -35,7 +35,6 @@ FROM (
                FROM public.changed_tips ch
                         LEFT JOIN public.admin_users au ON au.id = ch.admin_user_id
                WHERE ch.tip_id = ti.id
-                 AND ch.admin_user_id IS DISTINCT FROM _user_id -- изменён другим пользователем
                  AND NOT EXISTS (SELECT 1  -- ещё не прочитан этим пользователем
                                  FROM JSONB_ARRAY_ELEMENTS(ch.read_by_user_ids) item(value)
                                  WHERE item.value::int IS NOT DISTINCT FROM _user_id)
