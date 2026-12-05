@@ -530,13 +530,14 @@ def admin_delete_tip(request):
         WITH log_upd AS (
             UPDATE public.changed_tips
             SET admin_user_id = %(user_id)s,  -- only user last modified by, prev user is rewritten
-                read_by_user_ids = '[]'::jsonb  -- nobody read yet
+                read_by_user_ids = '[]'::jsonb,  -- nobody read yet
+                last_modified = CURRENT_TIMESTAMP
             WHERE tip_id = %(tip_id)s
                 AND lang_key IS NULL 
             RETURNING 1
         ), log_ins AS (
-            INSERT INTO public.changed_tips (tip_id, lang_key, admin_user_id, read_by_user_ids)
-            SELECT %(tip_id)s, NULL, %(user_id)s, '[]'::jsonb
+            INSERT INTO public.changed_tips (tip_id, lang_key, admin_user_id, read_by_user_ids, last_modified)
+            SELECT %(tip_id)s, NULL, %(user_id)s, '[]'::jsonb, CURRENT_TIMESTAMP
             WHERE NOT EXISTS(SELECT 1 FROM log_upd)
         )
         UPDATE public.tips_of_the_day
@@ -570,13 +571,14 @@ def admin_edit_tip_translation(request):
         WITH log_upd AS (
             UPDATE public.changed_tips
             SET admin_user_id = %(user_id)s,  -- only user last modified by, prev user is rewritten
-                read_by_user_ids = '[]'::jsonb  -- nobody read yet
+                read_by_user_ids = '[]'::jsonb,  -- nobody read yet
+                last_modified = CURRENT_TIMESTAMP
             WHERE tip_id = %(tip_id)s
                 AND lang_key = %(langKey)s
             RETURNING 1
         ), log_ins AS (
-            INSERT INTO public.changed_tips (tip_id, lang_key, admin_user_id, read_by_user_ids)
-            SELECT %(tip_id)s, %(langKey)s, %(user_id)s, '[]'::jsonb
+            INSERT INTO public.changed_tips (tip_id, lang_key, admin_user_id, read_by_user_ids, last_modified)
+            SELECT %(tip_id)s, %(langKey)s, %(user_id)s, '[]'::jsonb, CURRENT_TIMESTAMP
             WHERE NOT EXISTS(SELECT 1 FROM log_upd)
         )
         UPDATE public.tips_of_the_day
@@ -605,13 +607,14 @@ def admin_attach_tip_to_tree(request):
         WITH log_upd AS (
             UPDATE public.changed_tips
             SET admin_user_id = %(user_id)s,  -- only user last modified by, prev user is rewritten
-                read_by_user_ids = '[]'::jsonb  -- nobody read yet
+                read_by_user_ids = '[]'::jsonb,  -- nobody read yet
+                last_modified = CURRENT_TIMESTAMP
             WHERE tip_id = %(tip_id)s
                 AND lang_key IS NULL 
             RETURNING 1
         ), log_ins AS (
-            INSERT INTO public.changed_tips (tip_id, lang_key, admin_user_id, read_by_user_ids)
-            SELECT %(tip_id)s, NULL, %(user_id)s, '[]'::jsonb
+            INSERT INTO public.changed_tips (tip_id, lang_key, admin_user_id, read_by_user_ids, last_modified)
+            SELECT %(tip_id)s, NULL, %(user_id)s, '[]'::jsonb, CURRENT_TIMESTAMP
             WHERE NOT EXISTS(SELECT 1 FROM log_upd)
         )
         UPDATE public.tips_of_the_day
@@ -640,13 +643,14 @@ def admin_detach_tip_from_tree(request):
         WITH log_upd AS (
             UPDATE public.changed_tips
             SET admin_user_id = %(user_id)s,  -- only user last modified by, prev user is rewritten
-                read_by_user_ids = '[]'::jsonb  -- nobody read yet
+                read_by_user_ids = '[]'::jsonb,  -- nobody read yet
+                last_modified = current_timestamp
             WHERE tip_id = %(tip_id)s
                 AND lang_key IS NULL 
             RETURNING 1
         ), log_ins AS (
-            INSERT INTO public.changed_tips (tip_id, lang_key, admin_user_id, read_by_user_ids)
-            SELECT %(tip_id)s, NULL, %(user_id)s, '[]'::jsonb
+            INSERT INTO public.changed_tips (tip_id, lang_key, admin_user_id, read_by_user_ids, last_modified)
+            SELECT %(tip_id)s, NULL, %(user_id)s, '[]'::jsonb, current_timestamp
             WHERE NOT EXISTS(SELECT 1 FROM log_upd)
         )
         UPDATE public.tips_of_the_day
