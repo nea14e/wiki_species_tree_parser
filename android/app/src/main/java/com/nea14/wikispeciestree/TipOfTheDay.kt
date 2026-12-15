@@ -1,0 +1,11 @@
+package com.nea14.wikispeciestree
+
+import kotlinx.serialization.Serializable
+
+@Serializable
+class TipOfTheDay(
+    val id: Int,
+    val tip_text: String,
+    val species_id: Int,
+    val image_url: String
+)
