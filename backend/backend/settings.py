@@ -38,10 +38,10 @@ CORS_ALLOW_METHODS = (
     'GET',
     # 'OPTIONS',
     # 'PATCH',
-    # 'POST',
+    'POST',
     # 'PUT',
 )
-CORS_ORIGIN_WHITLEST=(
+CORS_ORIGIN_WHITELIST=(
 "https://127.0.0.1:4200",
 "https://localhost:4200"
 )
