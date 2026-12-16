@@ -23,7 +23,7 @@ class LanguagesViewModel : ViewModel() {
     val isLoading = _isLoading.asStateFlow()
 
     private val _errorMessage = MutableStateFlow<String?>(null)
-    val errorMessage = _isLoading.asStateFlow()
+    val errorMessage = _errorMessage.asStateFlow()
 
     init {
         viewModelScope.launch {
