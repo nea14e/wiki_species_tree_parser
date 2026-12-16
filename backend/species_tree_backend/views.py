@@ -220,6 +220,10 @@ def _check_right_request(request, rights: list):
         )
 
 
+def admin_test(_):
+    return JsonResponse({"is_ok": True,})
+
+
 # проверка прав внутри
 def admin_try_login(request):
     body = json.loads(request.body)

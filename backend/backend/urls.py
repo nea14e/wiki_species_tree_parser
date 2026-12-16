@@ -21,7 +21,7 @@ from django.urls import path
 from species_tree_backend.views import get_languages_list, get_translations, \
         get_tree_siblings, get_tree_by_id_short, get_tree_default, \
         search_by_words, get_tip_of_the_day, get_tip_of_the_day_by_id, \
-        admin_try_login, \
+        admin_try_login, admin_test, \
         admin_get_tasks, admin_add_task, admin_edit_task, admin_delete_task, \
         admin_start_one_task, admin_stop_one_task, \
         admin_get_filling_stats, \
@@ -42,6 +42,7 @@ urlpatterns = [
     path('api/get_tip_of_the_day', get_tip_of_the_day),
     path('api/get_tip_of_the_day_by_id/<int:_id>', get_tip_of_the_day_by_id),
     # admin - общее
+    path('api/admin_test', admin_test),
     path('api/admin_try_login', admin_try_login),
     # admin - задачи БД
     path('api/admin_get_tasks', admin_get_tasks),
