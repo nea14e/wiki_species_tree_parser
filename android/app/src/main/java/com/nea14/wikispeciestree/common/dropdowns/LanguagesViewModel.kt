@@ -39,7 +39,7 @@ class LanguagesViewModel : ViewModel() {
         _isLoading.value = true
         println("Loading translations...")
         try {
-            val langKey = RootData.selectedLanguageKey1
+            val langKey = RootData.selectedLanguageKey1.value
             val translationRoot = AppHttpClient.instance.get("api/get_translations/$langKey")
                 .body<TranslationRoot>()
             println("Loading translations: Success: new LangKey1 = ${translationRoot.lang_key}, translationRoot = $translationRoot")
