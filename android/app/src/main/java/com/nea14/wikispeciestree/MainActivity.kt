@@ -64,9 +64,14 @@ class MainActivity : ComponentActivity() {
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(translations?.next_fact ?: "Next fact")
                         }
-                        val errorMessage by _tipViewModel.errorMessage.collectAsState()
+                        val errorMessage by _languagesViewModel.errorMessage.collectAsState()
                         ErrorAlert(
                             errorMessage = errorMessage,
+                            onDismiss = { _languagesViewModel.clearError() }
+                        )
+                        val errorMessage2 by _tipViewModel.errorMessage.collectAsState()
+                        ErrorAlert(
+                            errorMessage = errorMessage2,
                             onDismiss = { _tipViewModel.clearError() }
                         )
                     }

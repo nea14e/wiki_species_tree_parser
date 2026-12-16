@@ -73,4 +73,8 @@ class LanguagesViewModel : ViewModel() {
             }
         }
     }
+
+    fun clearError() {
+        _errorMessage.value = null
+    }
 }
