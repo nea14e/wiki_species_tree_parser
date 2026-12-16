@@ -1,13 +1,17 @@
 package com.nea14.wikispeciestree
 
+import android.util.Log
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.android.Android
-import io.ktor.client.plugins.DefaultRequest
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.http.ContentType
-import io.ktor.http.contentType
+import io.ktor.client.plugins.logging.LogLevel
+import io.ktor.client.plugins.logging.Logger
+import io.ktor.client.plugins.logging.Logging
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
+
+const val TIMEOUT_MS: Long = 10_000
 
 object AppHttpClient {
 
@@ -21,9 +25,16 @@ object AppHttpClient {
                     }
                 )
             }
-            install(DefaultRequest) {
-                url("http://127.0.0.1:8000/")
-                contentType(ContentType.Application.Json)
+            install(HttpTimeout) {
+                requestTimeoutMillis = TIMEOUT_MS
+            }
+            install(Logging) {  // TODO disable for prod
+                logger = object : Logger {
+                    override fun log(message: String) {
+                        Log.d("Ktor", message)
+                    }
+                }
+                level = LogLevel.ALL
             }
         }
     }
