@@ -5,37 +5,55 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.nea14.wikispeciestree.common.LanguageListItem
+import com.nea14.wikispeciestree.common.RootData
+import com.nea14.wikispeciestree.common.dropdowns.GenericDropdown
+import com.nea14.wikispeciestree.common.dropdowns.LanguagesViewModel
 import com.nea14.wikispeciestree.ui.theme.WikiSpeciesTreeTheme
 
 class MainActivity : ComponentActivity() {
 
-    private val viewModel: TipOfTheDayViewModel by viewModels()
+    private val _languagesViewModel: LanguagesViewModel by viewModels()
+    private val _tipViewModel: TipOfTheDayViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             LaunchedEffect(Unit) {
-                viewModel.load()
+                _languagesViewModel.loadTranslations()
+                _languagesViewModel.loadLanguages()
+                _tipViewModel.loadTip()
             }
             WikiSpeciesTreeTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    ViewTip(
-                        tipOfTheDay = viewModel.tipOfTheDay,
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                    ErrorAlert(
-                        errorMessage = viewModel.errorMessage,
-                        onDismiss = { viewModel.clearError() }
-                    )
+                    Column {
+                        LanguagePanel(_languagesViewModel)
+                        val tipOfTheDay by _tipViewModel.tipOfTheDay.collectAsState()
+                        ViewTip(
+                            tipOfTheDay = tipOfTheDay,
+                            modifier = Modifier.padding(innerPadding)
+                        )
+                        val errorMessage by _tipViewModel.errorMessage.collectAsState()
+                        ErrorAlert(
+                            errorMessage = errorMessage,
+                            onDismiss = { _tipViewModel.clearError() }
+                        )
+                    }
                 }
             }
         }
@@ -44,10 +62,49 @@ class MainActivity : ComponentActivity() {
 
 
 @Composable
+fun LanguagePanel(languagesViewModel: LanguagesViewModel) {
+    val languages by languagesViewModel.languages.collectAsState()
+
+    // свой выбор для каждого дропдауна
+    val selectedLanguage1 =
+        languages.firstOrNull { it.lang_key == RootData.selectedLanguageKey1.collectAsState().value }
+            ?: LanguageListItem("auto", "(Auto)", false)
+    val selectedLanguage2 =
+        languages.firstOrNull { it.lang_key == RootData.selectedLanguageKey2.collectAsState().value }
+            ?: LanguageListItem("latin", "Latin", false)
+
+    Column(modifier = Modifier.padding(16.dp)) {
+        GenericDropdown(
+            items = languages,
+            selected = selectedLanguage1,
+            onSelected = {
+                RootData.selectedLanguageKey1.value = it.lang_key
+                println("New language1: ${it.comment}")
+            },
+            itemLabel = { it.comment },
+            label = "Язык 1"
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        GenericDropdown(
+            items = languages,
+            selected = selectedLanguage2,
+            onSelected = {
+                RootData.selectedLanguageKey2.value = it.lang_key
+                println("New language1: ${it.comment}")
+            },
+            itemLabel = { it.comment },
+            label = "Язык 2"
+        )
+    }
+}
+
+@Composable
 fun ViewTip(tipOfTheDay: TipOfTheDay?, modifier: Modifier) {
     if (tipOfTheDay != null) {
         Text(
-            text = "Hello ${tipOfTheDay.tip_text}!",
+            text = tipOfTheDay.tip_text,
             modifier = modifier
         )
     }

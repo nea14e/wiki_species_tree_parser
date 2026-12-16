@@ -1,47 +1,60 @@
 package com.nea14.wikispeciestree
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nea14.wikispeciestree.common.AppHttpClient
+import com.nea14.wikispeciestree.common.RootData
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
 class TipOfTheDayViewModel : ViewModel() {
 
-    var tipOfTheDay by mutableStateOf<TipOfTheDay?>(null)
-        private set
+    private val _tipOfTheDay = MutableStateFlow<TipOfTheDay?>(null)
+    val tipOfTheDay = _tipOfTheDay.asStateFlow()
 
-    var isLoading by mutableStateOf(false)
-        private set
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading = _isLoading.asStateFlow()
 
-    var errorMessage by mutableStateOf<String?>(null)
-        private set
+    private val _errorMessage = MutableStateFlow<String?>(null)
+    val errorMessage = _errorMessage.asStateFlow()
 
-    internal fun load() {
+    init {
         viewModelScope.launch {
-            errorMessage = null
-            isLoading = true
+            RootData.selectedLanguageKey1
+                .filterNotNull()
+                .drop(1)   // пропускаем начальное значение при старте
+                .collect { loadTip() }
+        }
+    }
+
+    internal fun loadTip() {
+        viewModelScope.launch {
+            _errorMessage.value = null
+            _isLoading.value = true
             println("Loading tip...")
             try {
-                tipOfTheDay = AppHttpClient.instance.get("http://127.0.0.1:8000/api/get_tip_of_the_day").body<TipOfTheDay>()
-                println("Loading tip: Success: $tipOfTheDay")
+                _tipOfTheDay.value = AppHttpClient.instance.get("api/get_tip_of_the_day")
+                    .body<TipOfTheDay>()
+                println("Loading tip: Success: ${tipOfTheDay.value}")
             } catch (e: CancellationException) {
                 println("Loading tip: Error: CancellationException")
                 throw e
             } catch (e: Exception) {
-                errorMessage = e.message
-                println("Loading tip: Error: $errorMessage")
+                _errorMessage.value = e.message
+                println("Loading tip: Error: ${errorMessage.value}")
             } finally {
-                isLoading = false
+                _isLoading.value = false
             }
         }
     }
 
     internal fun clearError() {
-        errorMessage = null
+        _errorMessage.value = null
     }
 }
