@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -18,6 +21,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.nea14.wikispeciestree.common.LanguageListItem
 import com.nea14.wikispeciestree.common.RootData
@@ -41,13 +45,24 @@ class MainActivity : ComponentActivity() {
             }
             WikiSpeciesTreeTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Column {
+                    Column(modifier = Modifier.padding(16.dp)) {
                         LanguagePanel(_languagesViewModel)
                         val tipOfTheDay by _tipViewModel.tipOfTheDay.collectAsState()
                         ViewTip(
                             tipOfTheDay = tipOfTheDay,
                             modifier = Modifier.padding(innerPadding)
                         )
+                        Button(
+                            onClick = { _tipViewModel.loadTip() },
+                            modifier = Modifier.padding(0.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.chevron_double_right),
+                                contentDescription = null
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(RootData.translationRoot.translations?.next_fact ?: "Next fact")
+                        }
                         val errorMessage by _tipViewModel.errorMessage.collectAsState()
                         ErrorAlert(
                             errorMessage = errorMessage,
