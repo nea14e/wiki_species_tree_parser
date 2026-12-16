@@ -12,7 +12,7 @@ object RootData {
     var selectedLanguageKey1 = MutableStateFlow(Locale.getDefault().toLanguageTag())
     var selectedLanguageKey2 = MutableStateFlow("latin")
 
-    var translationRoot = TranslationRoot()
+    var translationRoot = MutableStateFlow(TranslationRoot())
 }
 
 @Serializable

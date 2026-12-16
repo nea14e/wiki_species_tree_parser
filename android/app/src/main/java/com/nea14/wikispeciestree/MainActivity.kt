@@ -45,6 +45,7 @@ class MainActivity : ComponentActivity() {
             }
             WikiSpeciesTreeTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                    val translations = RootData.translationRoot.collectAsState().value.translations
                     Column(modifier = Modifier.padding(16.dp)) {
                         LanguagePanel(_languagesViewModel)
                         val tipOfTheDay by _tipViewModel.tipOfTheDay.collectAsState()
@@ -61,7 +62,7 @@ class MainActivity : ComponentActivity() {
                                 contentDescription = null
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(RootData.translationRoot.translations?.next_fact ?: "Next fact")
+                            Text(translations?.next_fact ?: "Next fact")
                         }
                         val errorMessage by _tipViewModel.errorMessage.collectAsState()
                         ErrorAlert(

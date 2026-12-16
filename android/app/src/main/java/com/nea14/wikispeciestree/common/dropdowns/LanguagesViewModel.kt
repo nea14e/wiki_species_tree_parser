@@ -44,7 +44,7 @@ class LanguagesViewModel : ViewModel() {
                 .body<TranslationRoot>()
             println("Loading translations: Success: new LangKey1 = ${translationRoot.lang_key}, translationRoot = $translationRoot")
             RootData.selectedLanguageKey1.value = translationRoot.lang_key
-            RootData.translationRoot = translationRoot
+            RootData.translationRoot.value = translationRoot
         } catch (e: CancellationException) {
             println("Loading translations: Error: CancellationException")
             throw e
