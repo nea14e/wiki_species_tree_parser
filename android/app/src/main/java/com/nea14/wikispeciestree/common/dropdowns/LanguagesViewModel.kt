@@ -11,6 +11,8 @@ import io.ktor.client.request.get
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
 class LanguagesViewModel : ViewModel() {
@@ -23,12 +25,21 @@ class LanguagesViewModel : ViewModel() {
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage = _isLoading.asStateFlow()
 
+    init {
+        viewModelScope.launch {
+            RootData.selectedLanguageKey1
+                .filterNotNull()
+                .drop(1)   // пропускаем начальное значение при старте
+                .collect { loadTranslations() }
+        }
+    }
+
     internal suspend fun loadTranslations() {
         _errorMessage.value = null
         _isLoading.value = true
         println("Loading translations...")
         try {
-            val langKey = RootData.translationRoot.lang_key
+            val langKey = RootData.selectedLanguageKey1
             val translationRoot = AppHttpClient.instance.get("api/get_translations/$langKey")
                 .body<TranslationRoot>()
             println("Loading translations: Success: new LangKey1 = ${translationRoot.lang_key}, translationRoot = $translationRoot")
