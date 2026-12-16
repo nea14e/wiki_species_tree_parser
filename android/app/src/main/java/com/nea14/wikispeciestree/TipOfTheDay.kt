@@ -6,6 +6,6 @@ import kotlinx.serialization.Serializable
 data class TipOfTheDay(
     val id: Int,
     val tip_text: String,
-    val species_id: Int,
-    val image_url: String
+    val species_id: Int?,
+    val image_url: String?
 )
