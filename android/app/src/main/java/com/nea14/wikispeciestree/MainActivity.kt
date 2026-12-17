@@ -5,26 +5,34 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nea14.wikispeciestree.common.LanguageListItem
 import com.nea14.wikispeciestree.common.RootData
+import com.nea14.wikispeciestree.common.Translations
 import com.nea14.wikispeciestree.common.dropdowns.GenericDropdown
 import com.nea14.wikispeciestree.common.dropdowns.LanguagesViewModel
 import com.nea14.wikispeciestree.ui.theme.WikiSpeciesTreeTheme
@@ -39,41 +47,59 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             LaunchedEffect(Unit) {
-                _languagesViewModel.loadTranslations()
+                _languagesViewModel.loadTranslationsBlocking()
                 _languagesViewModel.loadLanguages()
                 _tipViewModel.loadTip()
             }
             WikiSpeciesTreeTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                    val isLoading1 = _languagesViewModel.isLoading.collectAsState().value
+                    val isLoading2 = _tipViewModel.isLoading.collectAsState().value
+                    if (isLoading1 || isLoading2) {
+                        LoadingProgress()
+                    }
                     val translations = RootData.translationRoot.collectAsState().value.translations
                     Column(modifier = Modifier.padding(16.dp)) {
-                        LanguagePanel()
+                        val languages by RootData.languagesList.collectAsState()
+                        val langKey1 = RootData.selectedLanguageKey1.collectAsState().value
+                        val langKey2 = RootData.selectedLanguageKey2.collectAsState().value
+                        LanguagePanel(languages, langKey1, langKey2)
                         val tipOfTheDay by _tipViewModel.tipOfTheDay.collectAsState()
                         ViewTip(
                             tipOfTheDay = tipOfTheDay,
                             modifier = Modifier.padding(innerPadding)
                         )
-                        Button(
-                            onClick = { _tipViewModel.loadTip() },
-                            modifier = Modifier.padding(0.dp)
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.chevron_double_right),
-                                contentDescription = null
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(translations?.next_fact ?: "Next fact")
-                        }
-                        val errorMessage by _languagesViewModel.errorMessage.collectAsState()
-                        ErrorAlert(
-                            errorMessage = errorMessage,
-                            onDismiss = { _languagesViewModel.clearError() }
-                        )
+                        Spacer(modifier = Modifier.weight(2.0f, true))
+                        val errorMessage1 by _languagesViewModel.errorMessage.collectAsState()
                         val errorMessage2 by _tipViewModel.errorMessage.collectAsState()
-                        ErrorAlert(
-                            errorMessage = errorMessage2,
-                            onDismiss = { _tipViewModel.clearError() }
-                        )
+                        if (errorMessage1 != null || errorMessage2 != null) {
+                            ErrorPanel(
+                                errorMessage1 ?: errorMessage2,
+                                translations,
+                                tryAgain = {
+                                    _languagesViewModel.clearError()
+                                    _tipViewModel.clearError()
+
+                                    _languagesViewModel.loadTranslations()
+                                    _languagesViewModel.loadLanguages()
+                                    _tipViewModel.loadTip()
+                                }
+                            )
+                        } else {
+                            Button(
+                                onClick = { _tipViewModel.loadTip() },
+                                modifier = Modifier
+                                    .padding(0.dp)
+                                    .align(Alignment.End)
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.chevron_double_right),
+                                    contentDescription = null
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(translations?.next_fact ?: "Next fact")
+                            }
+                        }
                     }
                 }
             }
@@ -81,17 +107,28 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@Composable
+fun LoadingProgress() {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.5f))
+            .pointerInput(Unit) { },   // пустой обработчик съедает все касания
+        contentAlignment = Alignment.Center
+    ) {
+        CircularProgressIndicator(color = Color.White)
+    }
+}
 
 @Composable
-fun LanguagePanel() {
-    val languages by RootData.languagesList.collectAsState()
+fun LanguagePanel(languages: List<LanguageListItem>, langKey1: String, langKey2: String) {
 
     // свой выбор для каждого дропдауна
     val selectedLanguage1 =
-        languages.firstOrNull { it.lang_key == RootData.selectedLanguageKey1.collectAsState().value }
+        languages.firstOrNull { it.lang_key == langKey1 }
             ?: LanguageListItem("auto", "(Auto)", false)
     val selectedLanguage2 =
-        languages.firstOrNull { it.lang_key == RootData.selectedLanguageKey2.collectAsState().value }
+        languages.firstOrNull { it.lang_key == langKey2 }
             ?: LanguageListItem("latin", "Latin", false)
 
     Column(modifier = Modifier.padding(16.dp)) {
@@ -132,18 +169,35 @@ fun ViewTip(tipOfTheDay: TipOfTheDay?, modifier: Modifier) {
 }
 
 @Composable
-fun ErrorAlert(errorMessage: String?, onDismiss: () -> Unit) {
-    if (errorMessage != null) {
-        androidx.compose.material3.AlertDialog(
-            text = { Text(errorMessage) },
-            confirmButton = {
-                TextButton(
-                    onClick = { onDismiss() }) {
-                    Text("OK")
-                }
-            },
-            onDismissRequest = { onDismiss() }
-        )
+fun ErrorPanel(errorMessage: String?, translations: Translations?, tryAgain: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color.Red.copy(alpha = 0.5f)),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.padding(16.dp)
+        ) {
+            Text(
+                translations?.network_error ?: "Check your internet connection",
+                fontWeight = FontWeight.Bold
+            )
+            if (errorMessage != null) {
+                Text(errorMessage)
+            }
+            Button(onClick = {
+                tryAgain()
+            }) {
+                Icon(
+                    painter = painterResource(R.drawable.arrow_clockwise),
+                    contentDescription = null
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(translations?.try_again ?: "Try again")
+            }
+        }
     }
 }
 

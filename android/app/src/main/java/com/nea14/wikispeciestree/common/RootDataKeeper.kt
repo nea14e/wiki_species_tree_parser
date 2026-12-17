@@ -33,6 +33,7 @@ data class TranslationRoot(
 @Serializable
 data class Translations(
     val close: String,
+    val try_again: String,
     val expand_and_pin: String,
     val expand_once: String,
     val collapse: String,

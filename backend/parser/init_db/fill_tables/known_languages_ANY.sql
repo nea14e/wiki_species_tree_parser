@@ -2,6 +2,7 @@ WITH cte(lang_key, comment, translations) AS (
   VALUES ('ru', 'Русский',
     '{
         "close": "Закрыть",
+        "try_again": "Повторить попытку",
         "expand_and_pin": "Развернуть и приколоть",
         "expand_once": "Развернуть один раз",
         "collapse": "Свернуть",
@@ -93,6 +94,7 @@ WITH cte(lang_key, comment, translations) AS (
          ('be', 'Беларускі',
           '{
             "close": "Закрыть",
+            "try_again": "Повторить попытку",
             "expand_and_pin": "Развернуть и приколоть",
             "expand_once": "Развернуть один раз",
             "collapse": "Свернуть",
@@ -184,6 +186,7 @@ WITH cte(lang_key, comment, translations) AS (
          ('fr', 'Français',
           '{
             "close": "Закрыть",
+            "try_again": "Повторить попытку",
             "expand_and_pin": "Развернуть и приколоть",
             "expand_once": "Развернуть один раз",
             "collapse": "Свернуть",
@@ -275,6 +278,7 @@ WITH cte(lang_key, comment, translations) AS (
          ('de', 'Deutsch',
           '{
             "close": "Закрыть",
+            "try_again": "Повторить попытку",
             "expand_and_pin": "Развернуть и приколоть",
             "expand_once": "Развернуть один раз",
             "collapse": "Свернуть",
@@ -366,6 +370,7 @@ WITH cte(lang_key, comment, translations) AS (
     ('en', 'English',
       '{
         "close": "Close",
+        "try_again": "Try again",
         "expand_and_pin": "Expand and pin",
         "expand_once": "Expand once",
         "collapse": "Collapse",

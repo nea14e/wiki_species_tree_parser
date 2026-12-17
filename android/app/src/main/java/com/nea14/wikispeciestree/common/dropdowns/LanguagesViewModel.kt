@@ -16,15 +16,22 @@ class LanguagesViewModel : NetworkableViewModel() {
             RootData.selectedLanguageKey1
                 .filterNotNull()
                 .drop(2)   // пропускаем начальное значение при старте и автовыборе языка
-                .collect { loadTranslations() }
+                .collect { loadTranslationsBlocking() }
         }
     }
 
-    internal suspend fun loadTranslations() {
+    internal suspend fun loadTranslationsBlocking() {
+        // Этот запрос определяет язык, так что все остальные запросы должны выполняться после него
         val langKey = RootData.selectedLanguageKey1.value
         load<TranslationRoot>("api/get_translations/$langKey") {
             RootData.selectedLanguageKey1.value = it.lang_key
             RootData.translationRoot.value = it
+        }
+    }
+
+    internal fun loadTranslations() {
+        viewModelScope.launch {
+            loadTranslationsBlocking()  // Неблокирующий вызов
         }
     }
 

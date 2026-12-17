@@ -1,5 +1,6 @@
 export interface Translations {
   close: string;
+  try_again: string;
   expand_and_pin: string;
   expand_once: string;
   collapse: string;
