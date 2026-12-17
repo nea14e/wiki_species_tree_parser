@@ -1,0 +1,1 @@
+C:\Users\nea14\AppData\Local\Android\Sdk\platform-tools\adb.exe reverse tcp:8000 tcp:8000
