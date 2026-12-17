@@ -47,7 +47,7 @@ class MainActivity : ComponentActivity() {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     val translations = RootData.translationRoot.collectAsState().value.translations
                     Column(modifier = Modifier.padding(16.dp)) {
-                        LanguagePanel(_languagesViewModel)
+                        LanguagePanel()
                         val tipOfTheDay by _tipViewModel.tipOfTheDay.collectAsState()
                         ViewTip(
                             tipOfTheDay = tipOfTheDay,
@@ -83,8 +83,8 @@ class MainActivity : ComponentActivity() {
 
 
 @Composable
-fun LanguagePanel(languagesViewModel: LanguagesViewModel) {
-    val languages by languagesViewModel.languages.collectAsState()
+fun LanguagePanel() {
+    val languages by RootData.languagesList.collectAsState()
 
     // свой выбор для каждого дропдауна
     val selectedLanguage1 =

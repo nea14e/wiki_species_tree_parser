@@ -7,7 +7,7 @@ import java.util.Locale
 
 @SuppressLint("ConstantLocale")
 object RootData {
-    var languagesList: List<LanguageListItem> = listOf()
+    var languagesList = MutableStateFlow<List<LanguageListItem>>(listOf())
 
     var selectedLanguageKey1 = MutableStateFlow(Locale.getDefault().toLanguageTag())
     var selectedLanguageKey2 = MutableStateFlow("latin")
