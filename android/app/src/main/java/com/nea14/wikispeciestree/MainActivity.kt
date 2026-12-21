@@ -1,5 +1,6 @@
 package com.nea14.wikispeciestree
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -8,6 +9,7 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,6 +37,7 @@ import com.nea14.wikispeciestree.common.RootData
 import com.nea14.wikispeciestree.common.Translations
 import com.nea14.wikispeciestree.common.dropdowns.GenericDropdown
 import com.nea14.wikispeciestree.common.dropdowns.LanguagesViewModel
+import com.nea14.wikispeciestree.tree.TreeActivity
 import com.nea14.wikispeciestree.ui.theme.WikiSpeciesTreeTheme
 
 class MainActivity : ComponentActivity() {
@@ -86,24 +89,83 @@ class MainActivity : ComponentActivity() {
                                 }
                             )
                         } else {
-                            Button(
-                                onClick = { _tipViewModel.loadTip() },
-                                modifier = Modifier
-                                    .padding(0.dp)
-                                    .align(Alignment.End)
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.chevron_double_right),
-                                    contentDescription = null
+                            Row {
+                                ToTreeButton(
+                                    tipOfTheDay,
+                                    translations,
+                                    onClick = { openTree(tipOfTheDay?.species_id) }
                                 )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(translations?.next_fact ?: "Next fact")
+                                NextTipButton(
+                                    translations,
+                                    onClick = { _tipViewModel.loadTip() }
+                                )
                             }
                         }
                     }
                 }
             }
         }
+    }
+
+    fun openTree(speciesId: Int?) {
+        val intent = Intent(
+            this@MainActivity,
+            TreeActivity::class.java
+        ).apply {
+            if (speciesId == null) {
+                putExtra("isTreeRoot", true)
+            } else {
+                putExtra("isTreeRoot", false)
+                putExtra("selectedId", speciesId)
+            }
+        }
+        startActivity(intent)
+    }
+}
+
+@Composable
+fun ToTreeButton(tipOfTheDay: TipOfTheDay?, translations: Translations?, onClick: () -> Unit) {
+    Button(
+        onClick = {
+            onClick()
+        },
+        modifier = Modifier
+            .padding(8.dp)
+    ) {
+        val openInTreeResource =
+            if (tipOfTheDay?.species_id != null) {
+                R.drawable.eye
+            } else {
+                R.drawable.diagram_3
+            }
+        val openInTreeButtonText =
+            if (tipOfTheDay?.species_id != null) {
+                translations?.show_in_tree ?: "Show in Tree"
+            } else {
+                translations?.to_tree ?: "To the Tree"
+            }
+        Icon(
+            painter = painterResource(openInTreeResource),
+            contentDescription = null
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(openInTreeButtonText)
+    }
+}
+
+@Composable
+fun NextTipButton(translations: Translations?, onClick: () -> Unit) {
+    Button(
+        onClick = { onClick() },
+        modifier = Modifier
+            .padding(8.dp)
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.chevron_double_right),
+            contentDescription = null
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(translations?.next_fact ?: "Next fact")
     }
 }
 
