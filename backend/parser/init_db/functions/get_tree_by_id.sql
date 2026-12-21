@@ -65,7 +65,7 @@ BEGIN
     WHERE id = _id;
     -- Далее уже используется новое значение _parent_mode
 
-    -- Для выбранного элемента (id = _id) подгружаем дочерние элементы всех уровней
+    -- Для выбранного элемента (id = _id) подгружаем дочерние элементы разных уровней
     -- (дочерние могут располагаться на нескольких разных уровнях, поэтому цикл по уровням)
     -- Для границ цикла по уровням:
     SELECT CASE _parent_mode
@@ -99,6 +99,10 @@ BEGIN
         FROM public.ranks
         WHERE ("order" < _level_max_order OR _level_max_order IS NULL)
           AND "order" >= _level_min_order
+          AND (
+              (_parent_mode = 'regular' AND is_regular = TRUE)
+              OR _parent_mode IN ('named_only', 'all') 
+            )
         UNION ALL
         -- Дочерние элементы без уровня (показывать отдельным уровнем):
         SELECT NULL AS "type",
