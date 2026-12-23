@@ -10,6 +10,7 @@ kotlin = "2.5.0"
 composeBom = "2026.12.00"
 ktor = "3.6.2"
 kotlinxSerialization = "1.13.0"
+coil-kt = "2.7.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -32,6 +33,7 @@ ktor-client-content-negotiation = { group = "io.ktor", name = "ktor-client-conte
 ktor-client-logging = { group = "io.ktor", name = "ktor-client-logging", version.ref = "ktor" }
 ktor-serialization-kotlinx-json = { group = "io.ktor", name = "ktor-serialization-kotlinx-json", version.ref = "ktor" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
+coil-compose-json = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil-kt" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

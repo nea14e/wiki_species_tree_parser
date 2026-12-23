@@ -1,6 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
     <domain-config cleartextTrafficPermitted="true">
+        <!--TODO prod-->
         <domain includeSubdomains="true">127.0.0.1</domain>
     </domain-config>
+    <base-config>
+        <trust-anchors>
+            <!-- Стандартные системные корни -->
+            <certificates src="system" />
+            <!--
+            Дополнительно: корневой сертификат от Let's Encrypt для Викимедиа
+            В эмуляторе (и, возможно, в старых устройствах) его не было, и картинки не грузились.
+            Годен до 2035 года.
+            Скачать сертификат можно было отсюда: letsencrypt.org/certificates
+            -->
+            <certificates src="@raw/isrgrootx1" />
+        </trust-anchors>
+    </base-config>
 </network-security-config>

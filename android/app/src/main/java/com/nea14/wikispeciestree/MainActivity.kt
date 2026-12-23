@@ -2,6 +2,7 @@ package com.nea14.wikispeciestree
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -29,9 +30,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import com.nea14.wikispeciestree.common.ImagesHelper
 import com.nea14.wikispeciestree.common.LanguageListItem
 import com.nea14.wikispeciestree.common.RootData
 import com.nea14.wikispeciestree.common.Translations
@@ -223,6 +229,31 @@ fun LanguagePanel(languages: List<LanguageListItem>, langKey1: String, langKey2:
 @Composable
 fun ViewTip(tipOfTheDay: TipOfTheDay?, modifier: Modifier) {
     if (tipOfTheDay != null) {
+        if (tipOfTheDay.image_url != null) {
+            val imageUrl = ImagesHelper.correctImageUrl(tipOfTheDay.image_url)
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(imageUrl)
+                    .crossfade(true)          // плавное появление
+                    .listener(
+                        onSuccess = { _, result ->
+                            Log.d("CoilDebug", "OK: ${result.dataSource}")
+                        },
+                        onError = { _, result ->
+                            Log.e("CoilDebug", "imageUrl: $imageUrl")
+                            Log.e("CoilDebug", "Ошибка загрузки", result.throwable)
+                        }
+                    )
+                    .build(),
+                contentDescription = null,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(200.dp),
+                contentScale = ContentScale.Crop,
+                placeholder = painterResource(R.drawable.image),
+                error = painterResource(R.drawable.x)
+            )
+        }
         Text(
             text = tipOfTheDay.tip_text,
             modifier = modifier
