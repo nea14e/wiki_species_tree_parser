@@ -1,4 +1,4 @@
-WITH cte(id, tip_on_languages, page_id) AS (
+WITH cte(id, tip_on_languages, list_id) AS (
   VALUES (1, '{
                 "ru": "Если названия вида на нужном языке нет в базе данных, используется латынь. Также вы можете искать на латыни любые виды.",
                 "en": "If the species name in the required language is not in the database, Latin is used. You can also search for any tree node in Latin."
@@ -13,23 +13,23 @@ WITH cte(id, tip_on_languages, page_id) AS (
          (4, '{
                 "ru": "Посмотрите, какой интересный вид Bb22!",
                 "en": "Let''s see Bb22, it is very interesting species!"
-              }'::jsonb, 'Bb22_url'),
+              }'::jsonb, 2222),
          (5, '{
                 "ru": "Посмотрите, какой интересный вид Bb2!",
                 "en": "Let''s see Bb2, it is very interesting species!"
-              }'::jsonb, 'Bb2_url')
+              }'::jsonb, 222)
 ),
      upd AS (
        UPDATE public.tips_of_the_day
          SET
            tip_on_languages = cte.tip_on_languages,
-           page_id = cte.page_id
+           list_id = cte.list_id
          FROM cte
          WHERE tips_of_the_day.id = cte.id
          RETURNING cte.id
      ),
      ins AS (
-       INSERT INTO public.tips_of_the_day (id, tip_on_languages, page_id)
+       INSERT INTO public.tips_of_the_day (id, tip_on_languages, list_id)
          SELECT *
          FROM cte
          WHERE cte.id NOT IN (SELECT id
