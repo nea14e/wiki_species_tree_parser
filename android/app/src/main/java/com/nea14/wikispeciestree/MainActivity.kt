@@ -10,13 +10,15 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -68,17 +70,25 @@ class MainActivity : ComponentActivity() {
                         LoadingProgress()
                     }
                     val translations = RootData.translationRoot.collectAsState().value.translations
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        val languages by RootData.languagesList.collectAsState()
-                        val langKey1 = RootData.selectedLanguageKey1.collectAsState().value
-                        val langKey2 = RootData.selectedLanguageKey2.collectAsState().value
-                        LanguagePanel(languages, langKey1, langKey2)
-                        val tipOfTheDay by _tipViewModel.tipOfTheDay.collectAsState()
-                        ViewTip(
-                            tipOfTheDay = tipOfTheDay,
-                            modifier = Modifier.padding(innerPadding)
-                        )
-                        Spacer(modifier = Modifier.weight(2.0f, true))
+                    val tipOfTheDay by _tipViewModel.tipOfTheDay.collectAsState()
+                    Column(
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .weight(2.0f)
+                                .verticalScroll(rememberScrollState())
+                                .padding(16.dp)
+                        ) {
+                            val languages by RootData.languagesList.collectAsState()
+                            val langKey1 = RootData.selectedLanguageKey1.collectAsState().value
+                            val langKey2 = RootData.selectedLanguageKey2.collectAsState().value
+                            LanguagePanel(languages, langKey1, langKey2)
+                            ViewTip(
+                                tipOfTheDay = tipOfTheDay,
+                                modifier = Modifier.padding(innerPadding)
+                            )
+                        }
                         val errorMessage1 by _languagesViewModel.errorMessage.collectAsState()
                         val errorMessage2 by _tipViewModel.errorMessage.collectAsState()
                         if (errorMessage1 != null || errorMessage2 != null) {
@@ -95,12 +105,13 @@ class MainActivity : ComponentActivity() {
                                 }
                             )
                         } else {
-                            Row {
+                            FlowRow {
                                 ToTreeButton(
                                     tipOfTheDay,
                                     translations,
                                     onClick = { openTree(tipOfTheDay?.species_id) }
                                 )
+                                Spacer(modifier = Modifier.weight(2.0f, true))
                                 NextTipButton(
                                     translations,
                                     onClick = { _tipViewModel.loadTip() }
