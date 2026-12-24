@@ -2,6 +2,7 @@ package com.nea14.wikispeciestree
 
 import kotlinx.serialization.Serializable
 
+@Suppress("PropertyName")
 @Serializable
 data class TipOfTheDay(
     val id: Int,
