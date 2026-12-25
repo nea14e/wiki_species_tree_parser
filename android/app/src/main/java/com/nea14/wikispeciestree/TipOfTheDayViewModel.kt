@@ -5,6 +5,7 @@ import com.nea14.wikispeciestree.common.NetworkableViewModel
 import com.nea14.wikispeciestree.common.RootData
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
@@ -19,7 +20,7 @@ class TipOfTheDayViewModel : NetworkableViewModel() {
             RootData.selectedLanguageKey1
                 .filterNotNull()
                 .drop(2)   // пропускаем начальное значение при старте и автовыборе языка
-                .collect { loadTip() }
+                .collectLatest { loadTip() }
         }
     }
 

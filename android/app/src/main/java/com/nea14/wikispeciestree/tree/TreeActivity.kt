@@ -1,18 +1,53 @@
 package com.nea14.wikispeciestree.tree
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.TextUnitType
+import androidx.compose.ui.unit.dp
+import coil.compose.SubcomposeAsyncImage
+import coil.request.ImageRequest
+import com.nea14.wikispeciestree.R
+import com.nea14.wikispeciestree.common.ImagesHelper
+import com.nea14.wikispeciestree.common.PulsePlaceholder
+import com.nea14.wikispeciestree.common.RootData
+import com.nea14.wikispeciestree.common.Translations
 import com.nea14.wikispeciestree.ui.theme.WikiSpeciesTreeTheme
+
+val ITEM_IMAGE_SIZE = 200.dp
+
+val SELECTED_ITEM_BACKGROUND = Color(232, 208, 99)
+val EXPANDED_ITEM_BACKGROUND = Color(122, 132, 201)
 
 class TreeActivity : ComponentActivity() {
 
@@ -21,14 +56,14 @@ class TreeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         readIntent()
-        enableEdgeToEdge()
         setContent {
             WikiSpeciesTreeTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        _viewModel,
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                    val translations = RootData.translationRoot.collectAsState().value.translations
+                    val tree = _viewModel.tree.collectAsState().value
+                    if (tree != null) {
+                        TreeView(tree, translations, _viewModel)
+                    }
                 }
             }
         }
@@ -45,10 +80,120 @@ class TreeActivity : ComponentActivity() {
 }
 
 @Composable
-fun Greeting(viewModel: TreeViewModel, modifier: Modifier = Modifier) {
-    val id = viewModel.id.collectAsState().value
-    Text(
-        text = "Hello $id!",
-        modifier = modifier
-    )
+fun TreeView(tree: Tree, translations: Translations?, viewModel: TreeViewModel) {
+    LazyColumn(
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        contentPadding = PaddingValues(8.dp)
+    ) {
+        items(tree.levels, key = { it.hashCode() }) { level ->
+            LevelView(level, translations, viewModel)
+        }
+    }
+}
+
+@Composable
+fun LevelView(level: Level, translations: Translations?, viewModel: TreeViewModel) {
+    Column(
+        modifier = Modifier
+            .padding(8.dp)
+    ) {
+        Text(level.rank_for_language1 ?: level.rank_latin, fontWeight = FontWeight.Bold)
+        if (level.items.isNotEmpty()) {
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                contentPadding = PaddingValues(8.dp)
+            ) {
+                items(level.items, key = { it.id }) { item ->
+                    ItemView(item, translations, viewModel)
+                }
+            }
+        }
+        Spacer(
+            modifier = Modifier
+                .background(Color(150, 150, 150))
+                .fillMaxWidth()
+                .height(4.dp)
+        )
+    }
+}
+
+@Composable
+fun ItemView(item: Item, translations: Translations?, viewModel: TreeViewModel) {
+    Column(
+        modifier = Modifier
+            .clickable { viewModel.selectItem(item) }
+            .background(
+                when {
+                    item.is_selected -> SELECTED_ITEM_BACKGROUND
+                    item.is_expanded -> EXPANDED_ITEM_BACKGROUND
+                    else -> Color.Transparent
+                }
+            )
+            .border(2.dp, Color(100, 100, 100))
+            .padding(8.dp)
+    ) {
+        val imageUrl = if (item.image_url != null)
+            ImagesHelper.correctImageUrl(item.image_url) else null
+        if (imageUrl == null) {
+            Image(
+                painter = painterResource(R.drawable.image),
+                contentDescription = null,
+                modifier = Modifier.size(200.dp),
+                contentScale = ContentScale.Fit
+            )
+        } else {
+            SubcomposeAsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(imageUrl)
+                    .crossfade(true)          // плавное появление
+                    .listener(
+                        onSuccess = { _, result ->
+                            Log.d("CoilDebug", "OK: ${result.dataSource}")
+                        },
+                        onError = { _, result ->
+                            Log.e("CoilDebug", "imageUrl: $imageUrl")
+                            Log.e("CoilDebug", "Ошибка загрузки", result.throwable)
+                        }
+                    )
+                    .build(),
+                contentDescription = null,
+                modifier = Modifier
+                    .size(200.dp, 200.dp),
+                contentScale = ContentScale.Fit,
+                loading = {
+                    PulsePlaceholder(Modifier.fillMaxSize())
+                },
+                error = {
+                    // Не загрузилось — иконка ошибки
+                    Image(
+                        painter = painterResource(R.drawable.x),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Fit
+                    )
+                }
+            )
+        }
+        val fontSize = TextUnit(14.0f, TextUnitType.Sp)
+        if (item.title_for_language1 != null) {
+            Text(
+                item.title_for_language1,
+                fontSize = fontSize,
+                fontWeight = FontWeight.Bold
+            )
+        }
+        if (item.title_for_language2 != null) {
+            Text(
+                item.title_for_language2,
+                fontSize = fontSize,
+                fontStyle = FontStyle.Italic
+            )
+        }
+        if (item.title_for_language1.isNullOrEmpty() && item.title_for_language2.isNullOrEmpty()) {
+            Text(
+                item.title_latin ?: "---",
+                fontSize = fontSize
+            )
+        }
+    }
 }

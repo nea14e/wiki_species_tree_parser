@@ -5,6 +5,7 @@ import com.nea14.wikispeciestree.common.LanguageListItem
 import com.nea14.wikispeciestree.common.NetworkableViewModel
 import com.nea14.wikispeciestree.common.RootData
 import com.nea14.wikispeciestree.common.TranslationRoot
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
@@ -16,7 +17,7 @@ class LanguagesViewModel : NetworkableViewModel() {
             RootData.selectedLanguageKey1
                 .filterNotNull()
                 .drop(2)   // пропускаем начальное значение при старте и автовыборе языка
-                .collect { loadTranslationsBlocking() }
+                .collectLatest { loadTranslationsBlocking() }
         }
     }
 
