@@ -48,4 +48,19 @@ class TreeViewModel : NetworkableViewModel() {
         }
         id.value = item.id
     }
+
+    fun loadMore(level: Level) {
+        viewModelScope.launch {
+            val item = level.items.firstOrNull() ?: return@launch
+            load<List<Item>>(
+                "api/get_tree_siblings/${item.id}" +
+                        "?parent_mode=regular" +
+                        "&language_key1=en" +
+                        "&language_key2=latin"
+            ) { newItems ->
+                val newTree = tree.value?.addSiblingsToItem(item, newItems)
+                tree.value = newTree
+            }
+        }
+    }
 }

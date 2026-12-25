@@ -11,6 +11,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,6 +33,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
@@ -45,6 +47,7 @@ import com.nea14.wikispeciestree.common.Translations
 import com.nea14.wikispeciestree.ui.theme.WikiSpeciesTreeTheme
 
 val ITEM_IMAGE_SIZE = 200.dp
+val ITEM_CARD_HEIGHT = 290.dp
 
 val SELECTED_ITEM_BACKGROUND = Color(232, 208, 99)
 val EXPANDED_ITEM_BACKGROUND = Color(122, 132, 201)
@@ -106,6 +109,11 @@ fun LevelView(level: Level, translations: Translations?, viewModel: TreeViewMode
                 items(level.items, key = { it.id }) { item ->
                     ItemView(item, translations, viewModel)
                 }
+                if (level.load_more_count != null && level.load_more_count > 0) {
+                    item(key = level.load_more_count) {
+                        LoadMoreView(level, translations, viewModel)
+                    }
+                }
             }
         }
         Spacer(
@@ -129,6 +137,7 @@ fun ItemView(item: Item, translations: Translations?, viewModel: TreeViewModel) 
                     else -> Color.Transparent
                 }
             )
+            .height(ITEM_CARD_HEIGHT)
             .border(2.dp, Color(100, 100, 100))
             .padding(8.dp)
     ) {
@@ -138,7 +147,7 @@ fun ItemView(item: Item, translations: Translations?, viewModel: TreeViewModel) 
             Image(
                 painter = painterResource(R.drawable.image),
                 contentDescription = null,
-                modifier = Modifier.size(200.dp),
+                modifier = Modifier.size(ITEM_IMAGE_SIZE),
                 contentScale = ContentScale.Fit
             )
         } else {
@@ -158,7 +167,7 @@ fun ItemView(item: Item, translations: Translations?, viewModel: TreeViewModel) 
                     .build(),
                 contentDescription = null,
                 modifier = Modifier
-                    .size(200.dp, 200.dp),
+                    .size(ITEM_IMAGE_SIZE, ITEM_IMAGE_SIZE),
                 contentScale = ContentScale.Fit,
                 loading = {
                     PulsePlaceholder(Modifier.fillMaxSize())
@@ -179,20 +188,54 @@ fun ItemView(item: Item, translations: Translations?, viewModel: TreeViewModel) 
             Text(
                 item.title_for_language1,
                 fontSize = fontSize,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
         if (item.title_for_language2 != null) {
             Text(
                 item.title_for_language2,
                 fontSize = fontSize,
-                fontStyle = FontStyle.Italic
+                fontStyle = FontStyle.Italic,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
         if (item.title_for_language1.isNullOrEmpty() && item.title_for_language2.isNullOrEmpty()) {
             Text(
                 item.title_latin ?: "---",
-                fontSize = fontSize
+                fontSize = fontSize,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+fun LoadMoreView(level: Level, translations: Translations?, viewModel: TreeViewModel) {
+    Column(
+        modifier = Modifier
+            .clickable { viewModel.loadMore(level) }
+            .height(ITEM_CARD_HEIGHT)
+            .border(2.dp, Color(100, 100, 100))
+            .padding(8.dp)
+    ) {
+        Image(
+            painter = painterResource(R.drawable.plus_circle),
+            contentDescription = null,
+            modifier = Modifier.size(ITEM_IMAGE_SIZE),
+            contentScale = ContentScale.Fit
+        )
+        val fontSize = TextUnit(14.0f, TextUnitType.Sp)
+        FlowRow {
+            Text(
+                (translations?.load_more ?: "Load more") + " " + level.load_more_count,
+                fontSize = fontSize,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
