@@ -210,6 +210,33 @@ fun ItemView(item: Item, translations: Translations?, viewModel: TreeViewModel) 
                 overflow = TextOverflow.Ellipsis
             )
         }
+        if (item.leaves_count != null && item.leaves_count > 0) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Image(
+                    painter = painterResource(R.drawable.diagram_3),
+                    contentDescription = null,
+                    modifier = Modifier.size(14.dp),
+                    contentScale = ContentScale.Fit
+                )
+                Text(" " + item.leaves_count.toString())
+            }
+        }
+        if (item.is_expanded && !item.is_selected) {
+            Image(
+                painter = painterResource(R.drawable.caret_down),
+                contentDescription = null,
+                modifier = Modifier.size(32.dp, 16.dp),
+                contentScale = ContentScale.Fit
+            )
+        }
+        if (item.is_selected) {
+            Image(
+                painter = painterResource(R.drawable.caret_down_fill),
+                contentDescription = null,
+                modifier = Modifier.size(32.dp, 16.dp),
+                contentScale = ContentScale.Fit
+            )
+        }
     }
 }
 
