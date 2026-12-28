@@ -128,6 +128,7 @@ fun LevelView(level: Level, translations: Translations?, viewModel: TreeViewMode
 @Composable
 fun ItemView(item: Item, translations: Translations?, viewModel: TreeViewModel) {
     Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .clickable { viewModel.selectItem(item) }
             .background(
@@ -243,6 +244,7 @@ fun ItemView(item: Item, translations: Translations?, viewModel: TreeViewModel) 
 @Composable
 fun LoadMoreView(level: Level, translations: Translations?, viewModel: TreeViewModel) {
     Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .clickable { viewModel.loadMore(level) }
             .height(ITEM_CARD_HEIGHT)
