@@ -7,4 +7,11 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <color name="item_selected_accent">#cdb136</color>
+    <color name="item_selected_background">#e8d063</color>
+    <color name="item_expanded_accent">#2f4e95</color>
+    <color name="item_expanded_background">#7a84c9</color>
+    <color name="item_regular_accent">#849dd6</color>
+    <color name="item_regular_background">#cddbfb</color>
 </resources>

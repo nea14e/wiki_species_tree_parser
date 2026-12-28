@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,10 +27,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -47,10 +50,7 @@ import com.nea14.wikispeciestree.common.Translations
 import com.nea14.wikispeciestree.ui.theme.WikiSpeciesTreeTheme
 
 val ITEM_IMAGE_SIZE = 200.dp
-val ITEM_CARD_HEIGHT = 290.dp
-
-val SELECTED_ITEM_BACKGROUND = Color(232, 208, 99)
-val EXPANDED_ITEM_BACKGROUND = Color(122, 132, 201)
+val ITEM_CARD_HEIGHT = 310.dp
 
 class TreeActivity : ComponentActivity() {
 
@@ -132,14 +132,24 @@ fun ItemView(item: Item, translations: Translations?, viewModel: TreeViewModel) 
         modifier = Modifier
             .clickable { viewModel.selectItem(item) }
             .background(
-                when {
-                    item.is_selected -> SELECTED_ITEM_BACKGROUND
-                    item.is_expanded -> EXPANDED_ITEM_BACKGROUND
-                    else -> Color.Transparent
-                }
+                colorResource(
+                    when {
+                        item.is_selected -> R.color.item_selected_background
+                        item.is_expanded -> R.color.item_expanded_background
+                        else -> R.color.item_regular_background
+                    }
+                )
             )
             .height(ITEM_CARD_HEIGHT)
-            .border(2.dp, Color(100, 100, 100))
+            .border(
+                2.dp, colorResource(
+                    when {
+                        item.is_selected -> R.color.item_selected_accent
+                        item.is_expanded -> R.color.item_expanded_accent
+                        else -> R.color.item_regular_accent
+                    }
+                )
+            )
             .padding(8.dp)
     ) {
         val imageUrl = if (item.image_url != null)
@@ -168,7 +178,16 @@ fun ItemView(item: Item, translations: Translations?, viewModel: TreeViewModel) 
                     .build(),
                 contentDescription = null,
                 modifier = Modifier
-                    .size(ITEM_IMAGE_SIZE, ITEM_IMAGE_SIZE),
+                    .size(ITEM_IMAGE_SIZE, ITEM_IMAGE_SIZE)
+                    .background(
+                        colorResource(
+                            when {
+                                item.is_selected -> R.color.item_selected_accent
+                                item.is_expanded -> R.color.item_expanded_accent
+                                else -> R.color.item_regular_accent
+                            }
+                        )
+                    ),
                 contentScale = ContentScale.Fit,
                 loading = {
                     PulsePlaceholder(Modifier.fillMaxSize())
@@ -248,13 +267,16 @@ fun LoadMoreView(level: Level, translations: Translations?, viewModel: TreeViewM
         modifier = Modifier
             .clickable { viewModel.loadMore(level) }
             .height(ITEM_CARD_HEIGHT)
-            .border(2.dp, Color(100, 100, 100))
+            .background(colorResource(R.color.item_regular_background))
+            .border(2.dp, colorResource(R.color.item_regular_accent))
             .padding(8.dp)
     ) {
         Image(
             painter = painterResource(R.drawable.plus_circle),
             contentDescription = null,
-            modifier = Modifier.size(ITEM_IMAGE_SIZE),
+            modifier = Modifier
+                .size(ITEM_IMAGE_SIZE)
+                .background(colorResource(R.color.item_regular_accent)),
             contentScale = ContentScale.Fit
         )
         val fontSize = TextUnit(14.0f, TextUnitType.Sp)
