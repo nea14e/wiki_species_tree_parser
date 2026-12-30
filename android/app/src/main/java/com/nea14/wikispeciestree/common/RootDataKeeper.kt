@@ -52,6 +52,7 @@ data class Translations(
     val show_in_tree: String,
     val to_tree_root: String,
     val to_tree: String,
+    val tree_details_level: String,
     val parent_mode_regular: String,
     val parent_mode_named_only: String,
     val parent_mode_all: String,

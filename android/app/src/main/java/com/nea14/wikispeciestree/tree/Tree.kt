@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 @Suppress("PropertyName")
 @Serializable
 data class Tree(
-    val _id: Int,
+    val _id: Int?,
     val levels: List<Level>,
     val _parent_mode: ParentModeEnum,
     val _language_key1: String,

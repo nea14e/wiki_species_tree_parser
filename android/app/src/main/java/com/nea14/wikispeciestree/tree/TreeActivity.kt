@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -47,6 +48,7 @@ import com.nea14.wikispeciestree.common.ImagesHelper
 import com.nea14.wikispeciestree.common.PulsePlaceholder
 import com.nea14.wikispeciestree.common.RootData
 import com.nea14.wikispeciestree.common.Translations
+import com.nea14.wikispeciestree.common.dropdowns.GenericDropdown
 import com.nea14.wikispeciestree.ui.theme.WikiSpeciesTreeTheme
 
 val ITEM_IMAGE_SIZE = 200.dp
@@ -61,11 +63,16 @@ class TreeActivity : ComponentActivity() {
         readIntent()
         setContent {
             WikiSpeciesTreeTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    val translations = RootData.translationRoot.collectAsState().value.translations
-                    val tree = _viewModel.tree.collectAsState().value
-                    if (tree != null) {
-                        TreeView(tree, translations, _viewModel)
+                val translations = RootData.translationRoot.collectAsState().value.translations
+                Scaffold(
+                    modifier = Modifier.fillMaxSize()
+                ) { innerPadding ->
+                    Column(modifier = Modifier.padding(innerPadding)) {
+                        OptionsBar(translations, _viewModel)
+                        val tree = _viewModel.tree.collectAsState().value
+                        if (tree != null) {
+                            TreeView(tree, translations, _viewModel)
+                        }
                     }
                 }
             }
@@ -83,8 +90,38 @@ class TreeActivity : ComponentActivity() {
 }
 
 @Composable
-fun TreeView(tree: Tree, translations: Translations?, viewModel: TreeViewModel) {
+fun OptionsBar(translations: Translations?, viewModel: TreeViewModel) {
+    Surface(
+        color = colorResource(android.R.color.background_light),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(8.dp)
+        ) {
+            val parentModeItemsList = viewModel.parentModeItemsList.collectAsState().value
+            val selectedParentMode = viewModel.parentMode.collectAsState().value
+            GenericDropdown(
+                items = parentModeItemsList,
+                selected = parentModeItemsList.first { it.parentMode == selectedParentMode },
+                onSelected = { viewModel.selectParentMode(it) },
+                itemLabel = { it.title },
+                label = translations?.tree_details_level ?: "Tree details level"
+            )
+        }
+    }
+}
+
+@Composable
+fun TreeView(
+    tree: Tree,
+    translations: Translations?,
+    viewModel: TreeViewModel,
+    modifier: Modifier = Modifier
+) {
     LazyColumn(
+        modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(4.dp),
         contentPadding = PaddingValues(8.dp)
     ) {
@@ -100,7 +137,7 @@ fun LevelView(level: Level, translations: Translations?, viewModel: TreeViewMode
         modifier = Modifier
             .padding(8.dp)
     ) {
-        Text(level.rank_for_language1 ?: level.rank_latin, fontWeight = FontWeight.Bold)
+        Text(level.rank_for_language1 ?: level.rank_latin ?: "---", fontWeight = FontWeight.Bold)
         if (level.items.isNotEmpty()) {
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),

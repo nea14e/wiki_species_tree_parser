@@ -16,3 +16,9 @@ enum class ParentModeEnum {
     ALL,
 
 }
+
+
+data class ParentModeItem(
+    val parentMode: ParentModeEnum,
+    val title: String
+)
